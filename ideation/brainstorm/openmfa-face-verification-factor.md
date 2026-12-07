@@ -90,4 +90,4 @@ The face factor is a candidate `FactorVerifier` adapter, governed like the walle
 
 ## Relationships
 
-[Verifier boundary](wallet-mfa-verifier-boundary.md) defines custody and factor independence. [Service records](wallet-mfa-service-records.md) defines challenge, receipt and revocation semantics this factor must obey. [Overview](wallet-mfa-overview.md) maps the product. Implementing this factor requires an OpenSpec proposal and a Speckit implementation feature.
+[Verifier boundary](wallet-mfa-verifier-boundary.md) defines custody and factor independence. [Service records](wallet-mfa-service-records.md) defines challenge, receipt and revocation semantics this factor must obey. [Overview](wallet-mfa-overview.md) maps the product. [Implementation plan](openmfa-face-factor-implementation-plan.md) addresses each issue above. Implementing this factor requires an OpenSpec proposal and a Speckit implementation feature.

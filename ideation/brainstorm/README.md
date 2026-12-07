@@ -16,3 +16,5 @@ Captured: 2026-11-10
 [Wallet and MFA overview](wallet-mfa-overview.md) links the atomic ideas, synthesis, shared contracts, and owning repositories.
 
 [Face verification and PAD factor](openmfa-face-verification-factor.md) reviews an AdaFace + MiniFASNet biometric factor against the receipt model.
+
+[Face factor implementation plan](openmfa-face-factor-implementation-plan.md) works around each review issue and phases the governed changes.
