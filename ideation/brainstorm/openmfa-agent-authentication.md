@@ -2,8 +2,8 @@
 
 Status: brainstorm
 Kind: architecture
-Summary: Authenticate a certified agent the way the face factor authenticates a person, by binding a key to the agent's declared composition, verifying evidence of that composition at exercise time, and checking live behavior with randomized prompt challenges.
-Topics: openmfa, openwallet, agent-authentication, agent-identity, attestation, behavioral-fingerprinting, liveness
+Summary: Authenticate a certified agent the way the face factor authenticates a person, by binding a key to the agent's declared composition, verifying evidence of that composition at exercise time, checking live behavior with randomized prompt challenges, and anchoring the certification history on-chain.
+Topics: openmfa, openwallet, agent-authentication, agent-identity, attestation, behavioral-fingerprinting, liveness, transparency-log, on-chain-anchoring
 Repository context: opensoft/openMFA-spec, opensoft/openMFA-code, with integration references to opensoft/openWallet-spec and opensoft/openWallet-code
 Captured: 2026-12-09
 
@@ -12,6 +12,7 @@ Captured: 2026-12-09
 - Verify, at exercise time, that the thing holding an agent wallet key is the composition that was certified.
 - Add a behavioral liveness factor for agents: nonce-derived prompt challenges with no fixed test to memorize.
 - Give model, harness and agent separate identifiers so certification is reusable and a component change cascades.
+- Publish certification and revocation events to an append-only log anchored on Kaspa, with a monthly checkpoint on Bitcoin.
 
 This note is non-normative. It records a design conversation and proposes a direction. Nothing here changes an openWallet or openMFA contract; each element needs an OpenSpec change in the owning repository before it is adopted.
 
@@ -264,6 +265,99 @@ The face plan's harness and policy design carry over:
 
 The gap these leave: as the OpenID Foundation's whitepaper on agent identity notes, SPIFFE-style attestation depends on knowing and controlling the infrastructure, while an agent identity has to be verifiable by a third party with no view into it. A 2026 survey of confidential computing for agents likewise finds no established end-to-end framework binding the hardware primitives together. A certified-composition credential, per-layer evidence, a behavioral liveness factor and an explicit assurance ceiling are the pieces openMFA and openWallet would add.
 
+## On-chain anchoring of the certification record
+
+The aim is a record that a third party can check without trusting the registry operator, and that nobody, the operator included, can backdate or quietly edit.
+
+### Immutable history, not an immutable fingerprint
+
+An agent's composition changes and revocation must be immediate, so a single immutable fingerprint is the wrong shape. What should be immutable is the history: an append-only sequence of events in which each change is a new entry. openWallet already treats a declared key's declaration as append-only, with retirement recorded as a state change, so this extends an existing pattern instead of adding a new one.
+
+| Anchoring gives | Anchoring does not give |
+| --- | --- |
+| Proof that composition hash H was certified for an agent on a date, checkable by anyone holding the record | Proof of what is running now; composition evidence and the behavioral challenge still do that |
+| A public, ordered trail when a model or harness is withdrawn and agents cascade | Storage of the records themselves; the chain holds only a commitment |
+| Protection against rewriting by the registry operator | Faster or more authoritative revocation than the wallet's own state |
+
+### Design rules
+
+- **Events and digests only.** Event types: component registered, component withdrawn, agent issued, agent revoked, agent re-issued, behavioral template enrolled. Each entry carries digests and signatures: composition hash, model and harness identifiers, certifier signature, scope digest, template digest.
+- **Never on the log or the chain:** prompt contracts, tool manifests, probe families, behavioral templates, transcripts, scores, drift signals or keys.
+- **Salt small components.** A digest of a short parameter set or a small manifest can be found by brute force. Salt it, and keep the salt with the record.
+- **Pseudonymous references.** A log entry names an agent by a digest of its wallet reference, so the log does not publish who was revoked to someone who does not already hold the reference.
+- **The chain is the audit record, not the authority.** At exercise time the wallet's revocation state decides, and a verifier that cannot read current state fails closed. Chain confirmation is evidence after the fact.
+
+### Structure: a transparency log with two anchors
+
+1. **Log.** An append-only Merkle log of the events above, as used for certificate transparency. It issues inclusion proofs for single entries and consistency proofs between successive roots, which is what demonstrates that nothing was removed or reordered.
+2. **Fast anchor on Kaspa.** The log root is written to Kaspa per event or in short batches.
+3. **Monthly checkpoint on Bitcoin.** Once a month the root of the whole log is committed to Bitcoin.
+
+A third party verifies a record by following: entry → inclusion proof → log root → Kaspa transaction payload → later log root (consistency proof) → Bitcoin commitment.
+
+### Using Kaspa
+
+Facts as found on 2026-12-09:
+
+| Property | Finding | Consequence |
+| --- | --- | --- |
+| Arbitrary data | Since the Crescendo hard fork (5 May 2025, KIP-14), ordinary transactions may carry a payload. The official integration guide exposes it as one field on a wallet send and puts the practical ceiling near 25 KB. | A root commitment needs roughly 50 bytes: a tag, a version, the log size and a 32-byte root. |
+| Speed | 10 blocks per second; Kaspa's own site describes full confirmation in about 10 seconds. | A revocation becomes publicly provable within seconds, which suits the revoke-immediately rule. |
+| Cost | Average fee reported below $0.001. | Anchoring per event is affordable; batching is an optimisation, not a necessity. |
+| **Pruning** | An ordinary node discards block data older than roughly 30 hours unless it runs in archival mode. | The payload is not retrievable from ordinary nodes after about a day. See below. |
+| Programmability | Toccata (30 June 2026) added native covenants, zero-knowledge verification opcodes and consensus-level tokens. There is no general-purpose virtual machine on layer 1; the vProgs track is still a prototype. | Plain payload anchoring needs none of this. Covenants are an optional later step. |
+| Layer 2 | Igra, an EVM layer 2, launched a public mainnet on 19 March 2026. | A registry contract could live there, with layer-2 risk added. |
+
+Pruning is the constraint that shapes the design:
+
+- Run at least one archival Kaspa node under deployment control, and preferably two in separate custody.
+- Store every anchor transaction, its accepting block reference and whatever inclusion evidence is available inside the log itself, so the proof does not depend on a third party's node or explorer.
+- Proofs of inclusion that survive pruning have been proposed for Kaspa (chain-membership proofs, and an accepted-transactions archival node built on the sequencing commitment). Whether they are usable on mainnet was not confirmed.
+- This is why the Bitcoin checkpoint is required and not merely a precaution.
+
+Illustrative payload, not a contract:
+
+```
+magic      4 bytes   "OMFA"
+version    1 byte
+log_id     8 bytes
+tree_size  8 bytes
+root       32 bytes  SHA-256 Merkle root of the log at tree_size
+```
+
+Later options on Kaspa, not needed for a first version:
+
+- **Covenant-carried records.** Each agent's record becomes a chain of outputs in which the spending rule enforces that the next state extends the previous one, so append-only history is enforced by consensus. The tooling is new.
+- **Registry contract on Igra.** The place for an ERC-8004-compatible registry if discoverability outside the ecosystem matters.
+
+### Monthly checkpoint on Bitcoin
+
+Once a month the current log root is committed to Bitcoin. Because the log already records every Kaspa anchor, one 32-byte hash covers the whole month and everything before it.
+
+| Method | How | Cost | Note |
+| --- | --- | --- | --- |
+| Own transaction | A 32-byte root in an OP_RETURN output, which fits the long-standing 80-byte standard | An ordinary transaction fee, reported around $0.32 on average | A transaction the operator controls and can point to |
+| OpenTimestamps | Public calendar servers aggregate submitted hashes into a Merkle tree and commit its root to Bitcoin; the client keeps a small proof file | Free | Confirmation takes about an hour; the trust root is Bitcoin consensus, not the calendar server |
+
+Use both: the first for a reference the operator owns, the second as a redundant proof.
+
+This is a second anchor, not a data backup. Bitcoin proves that the log existed in that state and has not been rewritten since, even if Kaspa's data is unavailable. The log itself still has to be kept in several copies.
+
+### ERC-8004 as an interoperability mirror
+
+ERC-8004 ("Trustless Agents") is an Ethereum standard with three on-chain registries: identity, reputation and validation. The identity entry is an ERC-721 handle resolving to the agent's registration file, and a certification would be recorded as a validation entry. As found: the specification is still a draft, it has been live on Ethereum mainnet since early 2026, and its validation registry is under revision.
+
+One reported measurement from that ecosystem: about 15,000 of roughly 165,000 registered agents were dead or uncallable by April 2026. Registration by itself carries no assurance; the value is in who signed the certification.
+
+Recommendation: the transparency log with Kaspa and Bitcoin anchors is the default. Mirror to ERC-8004 only for agents that must be discoverable outside the ecosystem.
+
+### Operations
+
+- The anchoring keys and the fee balances in KAS and BTC are deployment custody, like signer keys.
+- Kaspa is a much smaller network than Bitcoin, which is a further reason for the monthly checkpoint.
+- A missed anchor does not block issuance or revocation; it is recorded and retried, and the gap is visible in the log.
+- A relying party needs a small verifier tool that walks the proof path above. Without it, the anchors are not usable by third parties.
+
 ## Open decisions
 
 - Add a harness component to openWallet's composition component set, and decide its binding mode. Owned by the openWallet agent profile, not by this repository.
@@ -274,6 +368,10 @@ The gap these leave: as the OpenID Foundation's whitepaper on agent identity not
 - What evidence a hosted-model provider can supply beyond a version name, such as signed response metadata.
 - How a behavioral drift signal is escalated to a human without becoming an automatic revocation.
 - Whether instances receive SPIFFE identities or wallet-native session keys.
+- Which repository owns the transparency log and its anchors: openWallet, openMFA, or a separate service.
+- Anchor cadence on Kaspa (per event or batched), and who runs the archival nodes.
+- Whether log entries are pseudonymous by default, and who may resolve them.
+- Whether to adopt an existing transparency-log standard for the log format and receipts.
 
 ## Limits of this note
 
@@ -281,6 +379,10 @@ The gap these leave: as the OpenID Foundation's whitepaper on agent identity not
 - No prototype exists. Probe counts, costs and error rates are unknown until the harness measures them.
 - The openWallet contract and specification were read at the default branches of `opensoft/openWallet-code` (`dc08004`) and `opensoft/openWallet-spec` (`f32c695`); other branches were not checked.
 - The statement that the component set lacks a harness component is from the schema's component enum at that commit.
+- Kaspa and Bitcoin facts come from documentation and secondary articles found by search on 2026-12-09. Nothing was tested against either network. Fees, retention periods and feature status change and must be re-checked before design.
+- The status of pruning-resistant inclusion proofs on Kaspa mainnet, and the retention policies of public Kaspa explorers and APIs, were not established.
+- The Kaspa fee and Bitcoin fee figures are averages from one comparison page.
+- Legal and regulatory treatment of holding KAS and BTC for fees, and of publishing certification events, was not examined.
 
 ## Sources
 
@@ -305,6 +407,24 @@ Web sources:
 - OpenID Foundation, identity management for agentic AI: <https://arxiv.org/abs/2510.25819>
 - Authorization architectures for tool-using AI agents (standards status table): <https://arxiv.org/abs/2609.15906>
 - Agent Authenticator, hardware-bound authentication for AI agents: <https://arxiv.org/abs/2611.19536>
+
+On-chain anchoring:
+
+- Kaspa KIP-14, Crescendo hard fork and transaction payloads: <https://github.com/kaspanet/kips/blob/master/kip-0014.md>
+- Kaspa integration guide, transaction payload: <https://docs.kaspa.org/integrate/transaction-payload>
+- Kaspa integration guide, reading accepted transactions: <https://docs.kaspa.org/integrate/accepted-transactions>
+- Kaspa KIP-15, sequencing commitment and accepted-transactions archival node: <https://github.com/kaspanet/kips/blob/master/kip-0015.md>
+- Kaspa pruning and archival mode (glossary): <https://www.kaspalytics.com/learn/glossary>
+- Kaspa confirmation time: <https://www.kaspa.org>
+- Kaspa Toccata hard fork and programmability status: <https://www.disruptionbanking.com/2026/07/25/kaspa-vs-quai-in-2026-too-early-to-call-despite-kaspas-head-start/>, <https://kaspaexplained.com/status>
+- Igra mainnet date: <https://coinstats.app/ai/a/fundamental-analysis-kaspa>
+- Bitcoin and Kaspa average fees: <https://www.spark.money/tools/bitcoin-vs-kaspa>
+- Bitcoin as a timestamp server, OP_RETURN limits: <https://www.spark.money/tools/bitcoin-timestamp-server-explained>
+- OpenTimestamps: <https://en.wikipedia.org/wiki/OpenTimestamps>, <https://petertodd.org/2016/opentimestamps-announcement>
+- Bitcoin-anchored temporal proof for transparency logs (individual IETF draft): <https://datatracker.ietf.org/doc/html/draft-fassbender-scitt-time-anchor-07>
+- ERC-8004 specification: <https://eips.ethereum.org/EIPS/eip-8004>
+- ERC-8004 empirical study: <https://arxiv.org/abs/2606.26028>
+- ERC-8004 registry status and agent liveness figure: <https://github.com/sudeepb02/awesome-erc8004>, <https://coinpaprika.com/zh/education/erc-8004-explained-trust-standard-for-blockchain-ai-agents/>
 
 ## Relationships
 
