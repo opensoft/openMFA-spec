@@ -21,6 +21,6 @@ Captured: 2026-11-10
 
 [Face factor model and scope recommendation](openmfa-face-factor-recommendation.md) checks the review against sources, compares permissively licensed models and names a model path, scope and ratification bar.
 
-[Agent authentication](openmfa-agent-authentication.md) proposes how a certified agent authenticates: model, harness, agent and instance identifiers, composition evidence, behavioral liveness with randomized prompt challenges, and an append-only certification log anchored on Kaspa, with daily OpenTimestamps commitments, a monthly Bitcoin checkpoint and an archival Kaspa node.
+[Agent authentication](openmfa-agent-authentication.md) proposes how a certified agent authenticates: model, harness, agent and instance identifiers, composition evidence, certifiers, and behavioral liveness with randomized prompt challenges. The anchored event log it relies on is specified in openWallet.
 
 [Agent authentication implementation plan](openmfa-agent-authentication-plan.md) phases the governed changes, owners, gates and non-code deliverables for agent authentication.

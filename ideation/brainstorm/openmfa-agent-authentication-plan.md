@@ -49,7 +49,7 @@ This plan phases [the agent authentication design](openmfa-agent-authentication.
 | 4 | `add-agent-composition-evidence` | openMFA | Per-challenge operator-declared evidence bound to the nonce; comparison with the declared hash; model and harness registry lookup; evidence type in the receipt | A mismatched hash refuses and reports a composition change; a withdrawn component refuses |
 | 5 | `add-agent-behavioral-liveness` | openMFA | Template enrollment at certification, nonce-derived probe scripts, trait and policy-boundary probes, scoring against the template, drift signal | Impostor fixtures refused at the target false-match rate; a mismatch never changes grant state |
 | 6 | `add-attested-agent-runtime` | openMFA | Attestation evidence verifier for confidential-VM runtimes, per-layer evidence ceilings | Wrong-nonce and wrong-measurement evidence refused |
-| 7 | `add-certification-log-and-anchors` | openWallet, with openMFA as consumer | Event log, Kaspa payload anchor, daily OpenTimestamps commitment, monthly Bitcoin checkpoint, archival-node runbook, verifier library and tool, **format specification and conformance vectors** | A party outside the team verifies recorded entries from the specification and vectors alone; a pruning drill passes |
+| 7 | `add-event-log-and-anchors` | openWallet (decided 2026-12-09), with openMFA as consumer | Event log, Kaspa payload anchor, daily OpenTimestamps commitment, monthly Bitcoin checkpoint, archival-node runbook, verifier library and tool, **format specification and conformance vectors** | A party outside the team verifies recorded entries from the specification and vectors alone; a pruning drill passes |
 | 8 | `add-golden-twin-reference` | openMFA | Optional twin comparison, in the custodies chosen | Twin and profile agree on fixtures; an unattested owner-hosted twin is reported as such |
 | 9 | `add-kaspa-standing-outputs` | openWallet | Pilot of standing outputs for agent holders only | Revocation visible from an ordinary node; union rule tests pass |
 | 10 | `ratify-agent-profile` | openMFA, openWallet | The first agent assurance profile, enabled against a real evaluation report | Owner ratification against measured error rates |
@@ -112,7 +112,6 @@ The log, anchors and verifier tool of phase 7 belong to openWallet's code leg.
 
 ## Open decisions
 
-- Whether phase 7 is owned by openWallet, openMFA or a separate service.
 - Whether a second, independent verifier implementation is required at the phase 7 gate.
 - Which confidential-computing platforms phase 6 supports first.
 - Whether phase 8 is built at all before a relying party asks for it.
@@ -120,4 +119,4 @@ The log, anchors and verifier tool of phase 7 belong to openWallet's code leg.
 
 ## Relationships
 
-[Agent authentication design](openmfa-agent-authentication.md) defines what these phases build. [Face factor implementation plan](openmfa-face-factor-implementation-plan.md) owns the shared multi-method challenge, signed policy pattern and evaluation-harness approach. [Service records](wallet-mfa-service-records.md) and [verifier boundary](wallet-mfa-verifier-boundary.md) constrain every phase. The ledger profile, its threat model and its operations are in openWallet's notes, currently on a working branch: <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-distributed-verification.md> and <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-operations-and-risk.md>.
+[Agent authentication design](openmfa-agent-authentication.md) defines what these phases build. [Face factor implementation plan](openmfa-face-factor-implementation-plan.md) owns the shared multi-method challenge, signed policy pattern and evaluation-harness approach. [Service records](wallet-mfa-service-records.md) and [verifier boundary](wallet-mfa-verifier-boundary.md) constrain every phase. The event log and anchors, the ledger profile, its threat model and its operations are in openWallet's notes, currently on a working branch: <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-event-log-and-anchors.md>, <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-distributed-verification.md> and <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-operations-and-risk.md>.
