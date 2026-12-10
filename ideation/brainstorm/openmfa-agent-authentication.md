@@ -12,6 +12,7 @@ Captured: 2026-12-09
 - Verify, at exercise time, that the thing holding an agent wallet key is the composition that was certified.
 - Add a behavioral liveness factor for agents: nonce-derived prompt challenges with no fixed test to memorize.
 - Give model, harness and agent separate identifiers so certification is reusable and a component change cascades.
+- Define who may certify an agent, what a certification record contains, and when it ends.
 - Publish certification and revocation events to an append-only log anchored on Kaspa, committed daily to Bitcoin through OpenTimestamps, checkpointed monthly on Bitcoin, and retained on an archival Kaspa node.
 
 This note is non-normative. It records a design conversation and proposes a direction. Nothing here changes an openWallet or openMFA contract; each element needs an OpenSpec change in the owning repository before it is adopted.
@@ -37,6 +38,38 @@ This is the face factor's structure applied to a subject with no body.
 | Injection attack, deepfake | Relay wrapper, or a mimic trained on the agent's outputs |
 | Re-enrollment | Re-issuance after any composition change |
 | Capture-channel ceiling (browser vs attested native) | Evidence ceiling (declared vs attested runtime) |
+
+## End-to-end flow
+
+The whole lifecycle on one page. Terms are defined in the glossary near the end.
+
+```
+ Certifier --signs--> Certification record --+
+                                             |
+ Operator --runs--> Agent instance           v
+                      ^      |            openWallet: agent holder
+            challenge |      | response   (keys, composition, standing, grants)
+                      |      v               |
+                    openMFA verifier <-------+--> Event log
+                         |                           |
+                         | receipt                   +--> Kaspa     (per event)
+                         v                           +--> Bitcoin   (daily, monthly)
+               Relying party --> action
+                                    ^
+ Outside verifier -- checks log, Kaspa, Bitcoin, standing --+
+```
+
+| Step | What happens | Where it is defined |
+| --- | --- | --- |
+| 1. Certify | A certifier evaluates the agent for a scope and signs a certification record over its composition hash. | Certifiers and certification |
+| 2. Issue | The issuer declares the agent holder in openWallet: keys, composition, standing and grants. The behavioral template is enrolled. | What already exists in openWallet; The behavioral template |
+| 3. Anchor | Each event is appended to the log; the root goes to Kaspa within seconds, to Bitcoin daily, and to a monthly checkpoint. | On-chain anchoring |
+| 4. Start | An instance starts in the harness, its composition evidence is checked, and it receives an instance key. | Identity layers; Factors |
+| 5. Authenticate | A relying party requests a challenge. The instance proves possession, supplies composition evidence and answers behavioral probes. openMFA issues a receipt. | How an agent authenticates |
+| 6. Act | The action is signed by the instance key and bound to the receipt and operation digest. The grant is checked at exercise. | How an agent authenticates |
+| 7. Verify | An outside party checks the log entry against Kaspa and Bitcoin, and the standing output if one is used. | openWallet distributed verification note |
+| 8. Change | Any component change ends the certified identity: revoke, re-certify, re-issue. | What already exists in openWallet |
+| 9. Revoke | Operator state first, then the ledger. A verifier refuses as soon as either shows it. | openWallet distributed verification note |
 
 ## What already exists in openWallet
 
@@ -78,6 +111,71 @@ Why three identifiers and one wallet:
 Instances matter because one certified build can run as many copies. The build credential says what the agent is; the instance key says which running copy answered, so a single compromised copy can be cut off without revoking the agent.
 
 In attestation terms (IETF RATS): the harness instance is the attester, openMFA is the verifier, the application or broker is the relying party, the certifier supplies reference values (the declared composition and component digests), and the hardware vendor or model provider is the endorser.
+
+## Certifiers and certification
+
+The value of a certification lies in who signed it. This section defines that party.
+
+### Roles
+
+| Role | Does | Must not |
+| --- | --- | --- |
+| Owner / operator | Builds and runs the agent | Certify its own agent at any level above "self-declared" |
+| Certifier | Evaluates an agent against a published evaluation suite for a stated scope, and signs the result | Hold or use the agent's keys |
+| Issuer | Declares the agent holder in openWallet and issues grants | Treat a certification as a grant |
+| Verifier (openMFA) | Checks evidence at exercise and issues receipts | Decide which certifiers a relying party trusts |
+| Relying party | Chooses trusted certifiers and required levels per scope | — |
+
+One organisation may hold several roles. A certification record names its certifier, and the agent's wallet names its operator, so a relying party can compare them and apply its own separation rule.
+
+### Certifier identity and registry
+
+- A certifier is a person or organisation with its own openWallet wallet and declared keys.
+- Certifiers are listed in a registry whose entries are log events: certifier registered, scope changed, withdrawn. An entry names the scopes the certifier may certify and who admitted it.
+- Trust is the relying party's own configuration: which certifiers it accepts, for which scopes, at which level. openMFA ships no default trusted certifier. With none configured, a profile that requires certification refuses.
+
+### The certification record
+
+An attestation, not a grant. It carries digests and references only:
+
+| Field | Content |
+| --- | --- |
+| Subject | Digest of the agent wallet reference |
+| Composition | The declared composition hash and its component set |
+| Components | Model identifier and harness identifier |
+| Scope | What the agent is certified to do, and its stated limits |
+| Evaluation | Identifier, version and digest of the evaluation suite; digest of the results |
+| Behavioral template | Digest of the enrolled template |
+| Level | See below |
+| Validity | Issued-at and expires-at |
+| Certifier | Certifier reference and signature |
+| Supersedes | The record this one replaces, if any |
+
+### Levels
+
+Placeholder names, ratified separately:
+
+| Level | Meaning |
+| --- | --- |
+| Self-declared | The operator states the composition and scope. No independent evaluation. |
+| Operator-tested | The operator ran the published evaluation suite and signed the results. |
+| Independently certified | A certifier other than the operator ran the suite. |
+| Independently certified, attested | As above, and the evaluated runtime was hardware-attested as the certified composition. |
+
+### When a certification ends
+
+| Trigger | Effect |
+| --- | --- |
+| Any change to a declared component | Immediate, through openWallet's composition rule |
+| A referenced model or harness identifier is withdrawn | Cascade to every agent referencing it |
+| Expiry | The record lapses; a profile requiring certification refuses |
+| The evaluation suite is revised in a way the certifier marks as invalidating | Re-certification required by a stated date |
+| The certifier is withdrawn or its key is compromised | Its records are flagged from a stated time; the relying party's policy decides, and a profile requiring certification refuses by default |
+| An incident attributed to the agent | The certifier or issuer revokes |
+
+### What this section does not define
+
+What "safe and competent" means for a given scope is the content of an evaluation suite, which needs its own governed document. This note defines only how a result is recorded, attributed and relied on.
 
 ## Factors for an agent
 
@@ -411,6 +509,38 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 - A missed anchor does not block issuance or revocation; it is recorded and retried, and the gap is visible in the log.
 - A relying party needs a small verifier tool that walks the proof path above. Without it, the anchors are not usable by third parties.
 
+## Glossary
+
+| Term | Meaning here |
+| --- | --- |
+| Agent | A composition of model, harness, prompt contract, tool manifest, policy, parameters and corpus binding that acts under a wallet |
+| Model | Exact weights, or an exact hosted model version |
+| Harness | The runtime that loads the model, applies the prompt contract, enforces tools and policy, and holds keys |
+| Instance | One running copy of an agent |
+| Composition | The declared set of components that constitutes an agent's identity, with its hash |
+| Component set | The list of components the composition hash covers, each bound by content or by reference |
+| Owner / operator | The party that builds and runs the agent |
+| Certifier | The party that evaluates an agent and signs a certification record |
+| Issuer | The party that declares the agent holder in openWallet and issues grants |
+| Verifier | openMFA, checking evidence at exercise |
+| Relying party | The application or broker that asks for and consumes a receipt |
+| Standing | Whether a holder is currently entitled to hold and exercise grants |
+| Grant | Attenuated authority issued to a holder; the only thing that carries authority |
+| Receipt | openMFA's signed statement of observed facts for one challenge |
+| Composition evidence | Proof, attested or declared, that the running thing matches the declared composition |
+| Attestation | A hardware-signed measurement of the software that is running |
+| Behavioral template | Stored response distributions from the certified agent, used as the reference for liveness |
+| Probe | One challenge prompt; here usually one with no correct answer |
+| Golden twin | A reference copy of the certified build that answers the same probes |
+| Transparency log | An append-only Merkle log of events that issues inclusion and consistency proofs |
+| Anchor | A log root written to a public ledger |
+| Inclusion proof | Shows one entry is in the log at a given root |
+| Consistency proof | Shows a later root extends an earlier one with nothing removed or reordered |
+| Standing output | An unspent Kaspa output representing active standing; spent means revoked |
+| Pruning | Kaspa nodes discarding old block data |
+| OpenTimestamps | A protocol for committing a hash to Bitcoin through public calendar servers |
+| Union rule | Revoked if either the operator's state or the ledger says so |
+
 ## Open decisions
 
 - Add a harness component to openWallet's composition component set, and decide its binding mode. Owned by the openWallet agent profile, not by this repository.
@@ -421,6 +551,9 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 - What evidence a hosted-model provider can supply beyond a version name, such as signed response metadata.
 - How a behavioral drift signal is escalated to a human without becoming an automatic revocation.
 - Whether instances receive SPIFFE identities or wallet-native session keys.
+- Who admits certifiers to the registry, and whether self-declared and operator-tested levels are accepted by any shipped profile.
+- The maximum validity period of a certification, per level.
+- Which document governs evaluation suites, and who owns it.
 - Which repository owns the transparency log and its anchors: openWallet, openMFA, or a separate service.
 - Anchor cadence on Kaspa (per event or batched).
 - Who operates the archival Kaspa node, where a second one is held, and whether a lighter anchor-only archiver replaces full archival storage later.
@@ -487,4 +620,4 @@ On-chain anchoring:
 
 ## Relationships
 
-[Verifier boundary](wallet-mfa-verifier-boundary.md) supplies the custody rule that a freely invocable credential shares its context's compromise boundary. [Service records](wallet-mfa-service-records.md) defines the challenge, receipt and revocation semantics these methods must obey. [Face-factor review](openmfa-face-verification-factor.md) and [implementation plan](openmfa-face-factor-implementation-plan.md) define the multi-method challenge, signed policy and evaluation harness this design reuses. [Overview](wallet-mfa-overview.md) maps the product. How outside verifiers use the anchored log, and the staged Kaspa profile for openWallet, are in openWallet's distributed verification note, currently on a working branch: <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-distributed-verification.md>. Implementing any part requires an OpenSpec proposal and a Speckit feature, and the harness component requires a change in openWallet's agent profile.
+[Verifier boundary](wallet-mfa-verifier-boundary.md) supplies the custody rule that a freely invocable credential shares its context's compromise boundary. [Service records](wallet-mfa-service-records.md) defines the challenge, receipt and revocation semantics these methods must obey. [Face-factor review](openmfa-face-verification-factor.md) and [implementation plan](openmfa-face-factor-implementation-plan.md) define the multi-method challenge, signed policy and evaluation harness this design reuses. [Overview](wallet-mfa-overview.md) maps the product. [Agent authentication implementation plan](openmfa-agent-authentication-plan.md) phases the governed changes. How outside verifiers use the anchored log, and the staged Kaspa profile for openWallet, are in openWallet's distributed verification note, currently on a working branch: <https://github.com/opensoft/openWallet-spec/blob/claude/kaspa-distributed-verification/ideation/brainstorm/wallet-kaspa-distributed-verification.md>. Implementing any part requires an OpenSpec proposal and a Speckit feature, and the harness component requires a change in openWallet's agent profile.
