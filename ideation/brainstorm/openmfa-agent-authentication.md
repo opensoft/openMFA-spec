@@ -343,6 +343,20 @@ Use both: the first for a reference the operator owns, the second as a redundant
 
 This is a second anchor, not a data backup. Bitcoin proves that the log existed in that state and has not been rewritten since, even if Kaspa's data is unavailable. The log itself still has to be kept in several copies.
 
+### Cadence and the pruning gap
+
+A Kaspa anchor will not still be on ordinary Kaspa nodes at the monthly mark. With pruning at roughly 30 hours, each anchor leaves ordinary nodes about a day after it is written. Kaspa's history cannot be rewritten after that, but showing that a particular transaction was part of it then depends on an archival node or on evidence saved at the time.
+
+So with a monthly checkpoint alone, every record spends up to about 29 days provable only through the operator's own archival nodes and saved copies. If those are lost in that window, the Kaspa anchors for the period cannot be shown to a third party, unless someone else's archival node happens to hold them.
+
+| Option | Effect | Cost |
+| --- | --- | --- |
+| Monthly Bitcoin checkpoint only | Leaves the gap above; relies on archival nodes in separate custody | Lowest |
+| Daily OpenTimestamps commitment plus the monthly own transaction | Every record is committed to Bitcoin before Kaspa prunes it, so nothing depends on Kaspa retention | The daily commitment is free |
+| Daily own Bitcoin transaction | Same coverage, with transactions the operator controls | About 30 ordinary fees a month |
+
+Recommendation: keep the monthly own transaction as the checkpoint of record and add a daily OpenTimestamps commitment of the log root. The daily interval sits inside the pruning window, so Kaspa then serves as the fast public signal and Bitcoin as the durable proof for everything older than a day. The 30-hour figure is from a secondary source and depends on node configuration; confirm it against Kaspa's own documentation before fixing the interval.
+
 ### ERC-8004 as an interoperability mirror
 
 ERC-8004 ("Trustless Agents") is an Ethereum standard with three on-chain registries: identity, reputation and validation. The identity entry is an ERC-721 handle resolving to the agent's registration file, and a certification would be recorded as a validation entry. As found: the specification is still a draft, it has been live on Ethereum mainnet since early 2026, and its validation registry is under revision.
@@ -370,6 +384,7 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 - Whether instances receive SPIFFE identities or wallet-native session keys.
 - Which repository owns the transparency log and its anchors: openWallet, openMFA, or a separate service.
 - Anchor cadence on Kaspa (per event or batched), and who runs the archival nodes.
+- Bitcoin cadence: monthly only, or a daily OpenTimestamps commitment in addition, to close the gap left by Kaspa pruning.
 - Whether log entries are pseudonymous by default, and who may resolve them.
 - Whether to adopt an existing transparency-log standard for the log format and receipts.
 
