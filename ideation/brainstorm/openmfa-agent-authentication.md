@@ -12,7 +12,7 @@ Captured: 2026-12-09
 - Verify, at exercise time, that the thing holding an agent wallet key is the composition that was certified.
 - Add a behavioral liveness factor for agents: nonce-derived prompt challenges with no fixed test to memorize.
 - Give model, harness and agent separate identifiers so certification is reusable and a component change cascades.
-- Publish certification and revocation events to an append-only log anchored on Kaspa, with a monthly checkpoint on Bitcoin.
+- Publish certification and revocation events to an append-only log anchored on Kaspa, committed daily to Bitcoin through OpenTimestamps, checkpointed monthly on Bitcoin, and retained on an archival Kaspa node.
 
 This note is non-normative. It records a design conversation and proposes a direction. Nothing here changes an openWallet or openMFA contract; each element needs an OpenSpec change in the owning repository before it is adopted.
 
@@ -287,13 +287,17 @@ An agent's composition changes and revocation must be immediate, so a single imm
 - **Pseudonymous references.** A log entry names an agent by a digest of its wallet reference, so the log does not publish who was revoked to someone who does not already hold the reference.
 - **The chain is the audit record, not the authority.** At exercise time the wallet's revocation state decides, and a verifier that cannot read current state fails closed. Chain confirmation is evidence after the fact.
 
-### Structure: a transparency log with two anchors
+### Structure: a transparency log with three anchors
+
+Chosen direction, from the owner in the design conversation of 2026-12-09. It stays non-normative until an OpenSpec change records it.
 
 1. **Log.** An append-only Merkle log of the events above, as used for certificate transparency. It issues inclusion proofs for single entries and consistency proofs between successive roots, which is what demonstrates that nothing was removed or reordered.
 2. **Fast anchor on Kaspa.** The log root is written to Kaspa per event or in short batches.
-3. **Monthly checkpoint on Bitcoin.** Once a month the root of the whole log is committed to Bitcoin.
+3. **Daily commitment to Bitcoin through OpenTimestamps.** Once a day the log root is timestamped on Bitcoin at no cost, inside Kaspa's pruning window.
+4. **Monthly checkpoint on Bitcoin.** Once a month the root of the whole log is committed to Bitcoin in a transaction the operator controls.
+5. **Archival Kaspa node.** The operator keeps an archival node so the Kaspa anchors themselves stay retrievable.
 
-A third party verifies a record by following: entry → inclusion proof → log root → Kaspa transaction payload → later log root (consistency proof) → Bitcoin commitment.
+A third party verifies a record by following: entry → inclusion proof → log root → Kaspa transaction payload (recent, or from the archival node) → daily log root (consistency proof) → OpenTimestamps proof to a Bitcoin block → monthly Bitcoin checkpoint.
 
 ### Using Kaspa
 
@@ -310,10 +314,10 @@ Facts as found on 2026-12-09:
 
 Pruning is the constraint that shapes the design:
 
-- Run at least one archival Kaspa node under deployment control, and preferably two in separate custody.
+- Keep an archival Kaspa node under deployment control. See "Archival Kaspa node" below.
 - Store every anchor transaction, its accepting block reference and whatever inclusion evidence is available inside the log itself, so the proof does not depend on a third party's node or explorer.
 - Proofs of inclusion that survive pruning have been proposed for Kaspa (chain-membership proofs, and an accepted-transactions archival node built on the sequencing commitment). Whether they are usable on mainnet was not confirmed.
-- This is why the Bitcoin checkpoint is required and not merely a precaution.
+- This is why a Bitcoin commitment inside the pruning window is required and not merely a precaution.
 
 Illustrative payload, not a contract:
 
@@ -339,7 +343,7 @@ Once a month the current log root is committed to Bitcoin. Because the log alrea
 | Own transaction | A 32-byte root in an OP_RETURN output, which fits the long-standing 80-byte standard | An ordinary transaction fee, reported around $0.32 on average | A transaction the operator controls and can point to |
 | OpenTimestamps | Public calendar servers aggregate submitted hashes into a Merkle tree and commit its root to Bitcoin; the client keeps a small proof file | Free | Confirmation takes about an hour; the trust root is Bitcoin consensus, not the calendar server |
 
-Use both: the first for a reference the operator owns, the second as a redundant proof.
+The monthly checkpoint uses the operator's own transaction, as the reference of record. OpenTimestamps is used for the daily commitment described below, and may also be applied to the monthly root as a redundant proof.
 
 This is a second anchor, not a data backup. Bitcoin proves that the log existed in that state and has not been rewritten since, even if Kaspa's data is unavailable. The log itself still has to be kept in several copies.
 
@@ -355,7 +359,41 @@ So with a monthly checkpoint alone, every record spends up to about 29 days prov
 | Daily OpenTimestamps commitment plus the monthly own transaction | Every record is committed to Bitcoin before Kaspa prunes it, so nothing depends on Kaspa retention | The daily commitment is free |
 | Daily own Bitcoin transaction | Same coverage, with transactions the operator controls | About 30 ordinary fees a month |
 
-Recommendation: keep the monthly own transaction as the checkpoint of record and add a daily OpenTimestamps commitment of the log root. The daily interval sits inside the pruning window, so Kaspa then serves as the fast public signal and Bitcoin as the durable proof for everything older than a day. The 30-hour figure is from a secondary source and depends on node configuration; confirm it against Kaspa's own documentation before fixing the interval.
+Chosen: the second option, together with an archival Kaspa node. The monthly own transaction remains the checkpoint of record, a daily OpenTimestamps commitment of the log root is added, and an archival node is kept. The daily interval sits inside the pruning window, so Kaspa serves as the fast public signal and Bitcoin as the durable proof for everything older than a day. The 30-hour figure is from a secondary source and depends on node configuration; confirm it against Kaspa's own documentation before fixing the interval.
+
+### Daily OpenTimestamps commitment
+
+What it is: OpenTimestamps is an open timestamping protocol. A client submits a hash to public calendar servers, which aggregate many submissions into a Merkle tree and commit the root in a Bitcoin transaction. The client keeps a proof file that links its hash to a Bitcoin block header. Once the proof is complete, verification needs only the proof and Bitcoin's block headers; no calendar server has to be trusted or even reachable.
+
+Procedure:
+
+1. At a fixed time each day, take the current log root and tree size and record a "daily root" entry in the log.
+2. Submit the daily root to several independent public calendar servers, so one outage does not block the stamp.
+3. Store the returned pending proof immediately, next to the daily root.
+4. After the calendar's Bitcoin transaction confirms, usually within about an hour, upgrade the pending proof to a complete one that reaches a Bitcoin block header, and store that in the log's proof store.
+5. Verify each completed proof against Bitcoin block headers from a source the operator controls, and record the result.
+6. Alert when a daily root has no completed proof within the pruning window. The fallback is the operator's own Bitcoin transaction for that day.
+
+Properties and limits:
+
+- **Cost:** none for the public calendars. They are run by volunteers and third parties with no service guarantee, which is why several are used and why the fallback exists. Running a private calendar server is possible and would then cost ordinary Bitcoin fees.
+- **Privacy:** only a hash leaves the operator. The calendars learn that something was timestamped, not what.
+- **Precision:** a timestamp proves existence before a given Bitcoin block, so its resolution is that of Bitcoin blocks, not seconds. Second-level timing comes from the Kaspa anchor.
+- **Durability:** the proof files are small and must be kept with the log in every copy. A lost proof file may not be recoverable, since the public calendars give no retention guarantee.
+- **Coverage:** one daily stamp covers every log entry up to that tree size, including that day's Kaspa anchor records.
+
+### Archival Kaspa node
+
+Purpose: keep the anchor transactions themselves retrievable from the Kaspa network's data after ordinary nodes have pruned them, so a third party can be shown the original payload on Kaspa and not only its Bitcoin commitment.
+
+Requirements:
+
+- Run the node in archival mode, under deployment control, from before the first anchor is written.
+- Keep it online continuously and monitor it. An older issue in the Kaspa node software reports that an archival node left offline longer than the pruning period re-synced from a pruning proof and deleted its history. Whether current releases still behave this way was not checked, so treat any long outage as possible data loss and compare the node's holdings against the log afterwards.
+- Plan for growth. Archival storage grows with time, usage and block rate, and has no upper bound.
+- A second archival node in separate custody removes the single point of failure and is recommended once anchoring is in production.
+- The node is not the only copy. Every anchor transaction is also stored in the log, and from one day old it is covered by a Bitcoin commitment. The archival node adds the ability to serve the transaction from Kaspa's own data.
+- A lighter alternative, if full archival storage becomes a burden, is a small archiver that records only the operator's anchor transactions and their acceptance data as they are confirmed, in the manner of the accepted-transactions archival node described in KIP-15.
 
 ### ERC-8004 as an interoperability mirror
 
@@ -368,7 +406,8 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 ### Operations
 
 - The anchoring keys and the fee balances in KAS and BTC are deployment custody, like signer keys.
-- Kaspa is a much smaller network than Bitcoin, which is a further reason for the monthly checkpoint.
+- Kaspa is a much smaller network than Bitcoin, which is a further reason for the daily and monthly Bitcoin commitments.
+- Daily and monthly jobs, the archival node and the proof store are monitored; a missing daily proof or a node outage raises an alert before the pruning window closes.
 - A missed anchor does not block issuance or revocation; it is recorded and retried, and the gap is visible in the log.
 - A relying party needs a small verifier tool that walks the proof path above. Without it, the anchors are not usable by third parties.
 
@@ -383,8 +422,9 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 - How a behavioral drift signal is escalated to a human without becoming an automatic revocation.
 - Whether instances receive SPIFFE identities or wallet-native session keys.
 - Which repository owns the transparency log and its anchors: openWallet, openMFA, or a separate service.
-- Anchor cadence on Kaspa (per event or batched), and who runs the archival nodes.
-- Bitcoin cadence: monthly only, or a daily OpenTimestamps commitment in addition, to close the gap left by Kaspa pruning.
+- Anchor cadence on Kaspa (per event or batched).
+- Who operates the archival Kaspa node, where a second one is held, and whether a lighter anchor-only archiver replaces full archival storage later.
+- Which public OpenTimestamps calendars to use, and whether to run a private calendar.
 - Whether log entries are pseudonymous by default, and who may resolve them.
 - Whether to adopt an existing transparency-log standard for the log format and receipts.
 
@@ -397,6 +437,8 @@ Recommendation: the transparency log with Kaspa and Bitcoin anchors is the defau
 - Kaspa and Bitcoin facts come from documentation and secondary articles found by search on 2026-12-09. Nothing was tested against either network. Fees, retention periods and feature status change and must be re-checked before design.
 - The status of pruning-resistant inclusion proofs on Kaspa mainnet, and the retention policies of public Kaspa explorers and APIs, were not established.
 - The Kaspa fee and Bitcoin fee figures are averages from one comparison page.
+- OpenTimestamps procedure details (pending and upgraded proofs, calendar behaviour, time to confirmation) are from its documentation and secondary descriptions and were not exercised.
+- Archival-node behaviour after a long outage is from a 2021 issue against the earlier Go node; the current Rust node was not checked.
 - Legal and regulatory treatment of holding KAS and BTC for fees, and of publishing certification events, was not examined.
 
 ## Sources
@@ -435,7 +477,9 @@ On-chain anchoring:
 - Igra mainnet date: <https://coinstats.app/ai/a/fundamental-analysis-kaspa>
 - Bitcoin and Kaspa average fees: <https://www.spark.money/tools/bitcoin-vs-kaspa>
 - Bitcoin as a timestamp server, OP_RETURN limits: <https://www.spark.money/tools/bitcoin-timestamp-server-explained>
-- OpenTimestamps: <https://en.wikipedia.org/wiki/OpenTimestamps>, <https://petertodd.org/2016/opentimestamps-announcement>
+- OpenTimestamps: <https://en.wikipedia.org/wiki/OpenTimestamps>, <https://petertodd.org/2016/opentimestamps-announcement>, <https://petertodd.org/2025/opentimestamps-and-knots-ocean>
+- OpenTimestamps calendar server software: <https://github.com/conscott/opentimestamps-server>
+- Kaspa archival node behaviour after an outage (2021 issue): <https://github.com/kaspanet/kaspad/issues/1959>
 - Bitcoin-anchored temporal proof for transparency logs (individual IETF draft): <https://datatracker.ietf.org/doc/html/draft-fassbender-scitt-time-anchor-07>
 - ERC-8004 specification: <https://eips.ethereum.org/EIPS/eip-8004>
 - ERC-8004 empirical study: <https://arxiv.org/abs/2606.26028>
