@@ -18,3 +18,5 @@ Captured: 2026-11-10
 [Face verification and PAD factor](openmfa-face-verification-factor.md) reviews an AdaFace + MiniFASNet biometric factor against the receipt model.
 
 [Face factor implementation plan](openmfa-face-factor-implementation-plan.md) works around each review issue and phases the governed changes.
+
+[Face factor model and scope recommendation](openmfa-face-factor-recommendation.md) checks the review against sources, compares permissively licensed models and names a model path, scope and ratification bar.
