@@ -4,7 +4,7 @@
 
 ## Context
 
-openAgent's [ratified design](https://github.com/opensoft/openAgent-spec/blob/3de23127430a8abbc19c146b3735f18ca002e87b/openspec/changes/add-agent-id-registry/design.md) splits the work. openAgent issues agent IDs and keeps the official record. openWallet holds the agent's ID and keys. openMFA runs the tests and checks, and signs the results. This design covers openMFA's share.
+openAgent's [ratified design](https://github.com/opensoft/openAgent-spec/blob/74f303d31c1ee3f560592baf210a704d3ec05adb/openspec/changes/add-agent-id-registry/design.md) splits the work. openAgent issues agent IDs and keeps the official record. openWallet holds the agent's ID and keys. openMFA runs the tests and checks, and signs the results. This design covers openMFA's share.
 
 Every choice marked **Settled** is agreed. The project owner made some of them in openAgent's design and accepted the rest on 2026-12-28. That does not ratify this proposal. What is still undecided is under [Open Questions](#open-questions).
 
@@ -67,6 +67,8 @@ sequenceDiagram
     M->>M: Delete the answers and its copy
 ```
 
+The challenge that proves the key names the registry as the service, because no outside service is involved. A new agent has no number yet, so the challenge names it by the registry's request reference.
+
 A run is **complete** when every question has a signed answer in the time allowed. Otherwise it is **incomplete** and produces nothing. An agent that declines a question has answered it, because declining may be exactly what its rules require.
 
 When an agent has a new verified version, the registry first requests a level 2 check, then starts a run with that copy's key.
@@ -115,7 +117,9 @@ sequenceDiagram
     R-->>S: Signed result
 ```
 
-The random message is the ratified [challenge](../../../contracts/challenge-v0.schema.json), unchanged. The registry is the caller, the service is the audience and the agent is the subject.
+The random message is the ratified [challenge](../../../contracts/challenge-v0.schema.json), unchanged. The registry is the caller, the service is the audience and the agent is the subject. When the registry needs a check for itself, such as a renewal, it is both caller and audience.
+
+openMFA always sends the complete challenge, not just its digest. The agent's wallet compares the service it names with the one the agent contacted, and refuses to sign if they differ.
 
 **Settled:** ask for status after the key check, with a new random value that the statement must repeat. An agent can take up to 120 seconds to answer. If openMFA used a status from before the challenge, it could pass an agent that was suspended while it was answering.
 

@@ -49,7 +49,13 @@ A test set SHALL use made-up situations only. No question SHALL need real client
 
 ### Requirement: Answers tied to one agent and one run
 
-openMFA SHALL verify the agent's wallet key before it sends the first question, using a key supplied by the registry. Every answer SHALL be signed with that key and tied to its run and question. openMFA SHALL NOT accept a key supplied by the agent.
+openMFA SHALL verify the agent's wallet key before it sends the first question, using a key supplied by the registry. It SHALL send the wallet a complete ratified possession challenge that names the registry as both caller and audience. The challenge SHALL name the agent by its full number, or by the registry's request reference if it has no number yet. Every answer SHALL be signed with that key and tied to its run and question. openMFA SHALL NOT accept a key supplied by the agent.
+
+#### Scenario: An agent without a number is tested
+
+- **WHEN** a run starts for an agent that has no number yet
+- **THEN** the challenge names the registry as the service and the request reference as the agent
+- **AND** it claims no agent number
 
 #### Scenario: Another agent answers
 

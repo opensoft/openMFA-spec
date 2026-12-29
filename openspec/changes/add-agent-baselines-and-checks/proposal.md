@@ -10,7 +10,7 @@ target_release: unallocated; no product version or release tag is reserved here.
 
 ## Why
 
-openAgent will give agents an ID that other services can check. Its [ratified proposal](https://github.com/opensoft/openAgent-spec/blob/3de23127430a8abbc19c146b3735f18ca002e87b/openspec/changes/add-agent-id-registry/proposal.md) needs two things that openMFA does not have:
+openAgent will give agents an ID that other services can check. Its [ratified proposal](https://github.com/opensoft/openAgent-spec/blob/74f303d31c1ee3f560592baf210a704d3ec05adb/openspec/changes/add-agent-id-registry/proposal.md) needs two things that openMFA does not have:
 
 - **Tests before the first ID.** The answers become the agent's baseline, like the photo on an ID card.
 - **A signed answer to a service's question.** Is this ID genuine, does the agent hold its key, is the ID active, and is this the copy its owner signed out?
@@ -41,7 +41,7 @@ None. The ratified challenge and receipt keep their exact fields, bytes and mean
 | Project | What it needs to do | Who decides |
 | --- | --- | --- |
 | openMFA | Everything above | This proposal |
-| openAgent | Publish its agent ID format and a signed status statement, and pass on the service's own reference with each check | openAgent's owners |
+| openAgent | Publish its agent ID format and a signed status statement, and pass on the service's own reference with each check. Its [approved design](https://github.com/opensoft/openAgent-spec/blob/74f303d31c1ee3f560592baf210a704d3ec05adb/openspec/changes/add-agent-id-registry/alignment.md) now includes these. | openAgent's owners |
 | openWallet | Let one agent hold a main key and short-lived copy keys, and make the agent's wallet refuse to sign for a service it did not contact | openWallet's owners |
 
 Work can start with synthetic agents and a stand-in registry before the other two are ready. New signed formats stay drafts until the owner ratifies them, as with the first receipt.

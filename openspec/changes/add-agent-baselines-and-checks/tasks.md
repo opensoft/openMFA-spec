@@ -6,7 +6,7 @@ Work begins only after the project owner ratifies the [proposal](proposal.md). O
 
 - [x] 1.1 Review the recommended choices in the [design](design.md) and record each as accepted, changed or rejected. All were accepted on 2026-12-28.
 - [ ] 1.2 Decide who may write, read and release the private questions, and where they are kept.
-- [ ] 1.3 Agree with openAgent on the agent ID format, the status statement and the service's reference. Update openAgent's sequence so that status is read after the key check.
+- [ ] 1.3 Agree with openAgent on the agent ID format and the status statement format. The rest is settled: openAgent [approved](https://github.com/opensoft/openAgent-spec/blob/74f303d31c1ee3f560592baf210a704d3ec05adb/openspec/changes/add-agent-id-registry/alignment.md) the service's reference and reading status after the key check on 2026-12-29.
 - [ ] 1.4 Agree with openWallet on main keys, copy keys and the rule that a wallet signs only for the service its agent contacted.
 - [ ] 1.5 Record the owner's ratification, including which signed formats it covers.
 

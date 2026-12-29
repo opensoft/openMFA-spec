@@ -20,12 +20,17 @@ openMFA SHALL run a check only for an authenticated registry that its operator h
 
 ### Requirement: Genuine ID and key
 
-openMFA SHALL verify the agent ID's signature against the issuer key configured for that registry. It SHALL then send a new ratified possession challenge that names the registry as caller, the service as audience and the agent as subject. The signature SHALL verify with an unexpired and unrevoked key from the registry's record. openMFA SHALL accept a key reference from the agent and SHALL NOT accept a key.
+openMFA SHALL verify the agent ID's signature against the issuer key configured for that registry. It SHALL then send a new ratified possession challenge that names the registry as caller, the service as audience and the agent as subject. When the registry needs a check for itself, it SHALL be both caller and audience. openMFA SHALL send the complete challenge, never only its digest, so that the agent's wallet can see which service it names. The signature SHALL verify with an unexpired and unrevoked key from the registry's record. openMFA SHALL accept a key reference from the agent and SHALL NOT accept a key.
 
 #### Scenario: An ID is copied without its key
 
 - **WHEN** a caller presents a genuine agent ID and cannot sign the challenge with a recorded key
 - **THEN** the check is refused at every level
+
+#### Scenario: The wallet needs to see the service
+
+- **WHEN** openMFA sends a challenge to an agent
+- **THEN** the agent's wallet receives every field of it, including the service's name
 
 #### Scenario: An ID names another issuer
 
@@ -39,7 +44,7 @@ openMFA SHALL verify the agent ID's signature against the issuer key configured 
 
 ### Requirement: Status read after the key check
 
-openMFA SHALL ask the registry for a signed status statement only after the key check succeeds. The request SHALL carry a new random value and the statement SHALL repeat it. The statement SHALL cover the same agent and key and SHALL say whether the ID is active, whether the key belongs to the signed-out copy and whether the owner's reports are overdue. openMFA SHALL NOT use an earlier statement.
+openMFA SHALL ask the registry for a signed status statement only after the key check succeeds. The request SHALL carry a new random value and the statement SHALL repeat it. The statement SHALL cover the same agent ID and key and SHALL say whether the ID is active, whether the key belongs to the signed-out copy and whether the owner's reports are overdue. openMFA SHALL NOT use an earlier statement.
 
 #### Scenario: An ID is suspended during a check
 
@@ -48,7 +53,7 @@ openMFA SHALL ask the registry for a signed status statement only after the key 
 
 #### Scenario: An old statement is replayed
 
-- **WHEN** a status statement carries a different random value, agent or key
+- **WHEN** a status statement carries a different random value, agent ID or key
 - **THEN** openMFA refuses the check
 
 #### Scenario: The registry does not answer
