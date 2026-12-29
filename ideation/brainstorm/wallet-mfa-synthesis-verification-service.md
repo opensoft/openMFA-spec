@@ -28,4 +28,4 @@ Enrollment, replacement, key rotation, recovery, challenge cancellation, replay,
 
 Central verification supports consistent evidence and adds an availability dependency. Select custody isolation, storage, issuer trust, broker support, and revocation behavior during governance.
 
-[Service overview](wallet-mfa-overview.md) maps the product. [Shared synthesis](https://github.com/opensoft/openxFactory/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-synthesis-authentication.md) owns the cross-factory composition.
+[Service overview](wallet-mfa-overview.md) maps the product. [Shared synthesis](https://github.com/opensoft/openxFactory/blob/main/ideation/brainstorm/wallet-mfa-synthesis-authentication.md) owns the cross-factory composition.
