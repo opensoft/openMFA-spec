@@ -23,6 +23,8 @@ The current product is a Triad scaffold and this design packet. Runtime endpoint
 - [Verification synthesis](wallet-mfa-synthesis-verification-service.md)
   - [Custody boundary](wallet-mfa-verifier-boundary.md)
   - [Service records](wallet-mfa-service-records.md)
+- [Face verification and PAD factor](openmfa-face-verification-factor.md)
+  - [Face factor mitigation and implementation plan](openmfa-face-factor-implementation-plan.md)
 
 ## Triad ownership and license
 
@@ -38,6 +40,6 @@ The first pilot is one synthetic codeXfactory resource with agent authentication
 
 ## Cross-system navigation
 
-- [Shared architecture](https://github.com/opensoft/openxFactory/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-overview.md)
+- [Shared architecture](https://github.com/opensoft/openxFactory/blob/main/ideation/brainstorm/wallet-mfa-overview.md)
 - [Wallet profile](https://github.com/opensoft/openWallet-spec/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-overview.md)
-- [codeXfactory pilot](https://github.com/codeXfactory/codexFactory/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-overview.md)
+- [codeXfactory pilot](https://github.com/codeXfactory/codexFactory/blob/main/ideation/brainstorm/wallet-mfa-overview.md)

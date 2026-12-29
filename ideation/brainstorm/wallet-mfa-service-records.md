@@ -30,7 +30,7 @@ Administrative enrollment and recovery are separate. Refuse arbitrary account en
 
 Receipts bind verifier issuer, subject/actor context, audience, challenge digest, verification time, expiry, methods/custody facts, policy version, and signer. Receipt authentication grants no domain action.
 
-The [shared envelope](https://github.com/opensoft/openxFactory/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-shared-contracts.md) is the cross-product field proposal. Define each field once under a named owner and coordinated compatibility process before publishing schemas.
+The [shared envelope](https://github.com/opensoft/openxFactory/blob/main/ideation/brainstorm/wallet-mfa-shared-contracts.md) is the cross-product field proposal. Define each field once under a named owner and coordinated compatibility process before publishing schemas.
 
 ## State, retries, and failure
 
