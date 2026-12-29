@@ -1,12 +1,13 @@
 ---
-Status: proposed for review
+Status: ratified
+Ratified: 2026-12-29 by the project owner for implementation and isolated testing only; see review/ratification-2026-12-29.md for the approved revision and limits.
 code_surface: A private test-set runner, sealed and signed agent baselines, and signed check results for a configured agent registry.
 target_release: unallocated; no product version or release tag is reserved here.
 ---
 
 # Agent baselines and checks
 
-**Proposed for review.** This change enables no registry, tests no real agent and approves no deployment. [Design](design.md) · [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Tasks](tasks.md)
+**Ratified on 2026-12-29 for implementation and isolated testing.** [Decision and scope](review/ratification-2026-12-29.md). This change enables no registry, tests no real agent and approves no deployment. [Design](design.md) · [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Tasks](tasks.md)
 
 ## Why
 

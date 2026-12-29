@@ -1,12 +1,12 @@
 # Agent baselines and checks design
 
-**Proposed for review.** [Proposal](proposal.md) · [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Tasks](tasks.md)
+**Ratified for implementation and isolated testing.** [Decision](review/ratification-2026-12-29.md) · [Proposal](proposal.md) · [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Tasks](tasks.md)
 
 ## Context
 
 openAgent's [ratified design](https://github.com/opensoft/openAgent-spec/blob/74f303d31c1ee3f560592baf210a704d3ec05adb/openspec/changes/add-agent-id-registry/design.md) splits the work. openAgent issues agent IDs and keeps the official record. openWallet holds the agent's ID and keys. openMFA runs the tests and checks, and signs the results. This design covers openMFA's share.
 
-Every choice marked **Settled** is agreed. The project owner made some of them in openAgent's design and accepted the rest on 2026-12-28. That does not ratify this proposal. What is still undecided is under [Open Questions](#open-questions).
+Every choice marked **Settled** is agreed. The project owner made some of them in openAgent's design and accepted the rest on 2026-12-28. The [decision record](review/ratification-2026-12-29.md) says what the ratification covers. What is still undecided is under [Open Questions](#open-questions).
 
 ### Words used here
 
@@ -183,7 +183,7 @@ Its ideas about fresh wording, questions with no right answer, measured threshol
 
 ## Migration Plan
 
-1. Ratify this proposal, then agree on the shared formats with openAgent and openWallet.
+1. Agree on the shared formats with openAgent and openWallet.
 2. Build checks against a stand-in registry, then the test runner with synthetic agents.
 3. Connect the isolated openAgent registry and run both parts end to end.
 4. Seek separate approval before any real agent, live registry or real question set is used.
