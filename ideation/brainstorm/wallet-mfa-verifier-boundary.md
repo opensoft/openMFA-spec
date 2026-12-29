@@ -34,4 +34,4 @@ openMFA verifies the human's authentication. The domain separately checks eligib
 
 ## Relationships and decisions
 
-[Service records](wallet-mfa-service-records.md) defines the candidate seam. [Synthesis](wallet-mfa-synthesis-verification-service.md) places it in the ecosystem. [Shared boundaries](https://github.com/opensoft/openxFactory/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-boundaries.md) assigns owners. Entra eligibility must be verified before any external QA adapter is activated.
+[Service records](wallet-mfa-service-records.md) defines the candidate seam. [Synthesis](wallet-mfa-synthesis-verification-service.md) places it in the ecosystem. [Shared boundaries](https://github.com/opensoft/openxFactory/blob/main/ideation/brainstorm/wallet-mfa-boundaries.md) assigns owners. Entra eligibility must be verified before any external QA adapter is activated.
