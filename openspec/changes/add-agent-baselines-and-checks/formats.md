@@ -42,7 +42,9 @@ A service verifies the signature, then the outcome, level, service, its own refe
 - Baselines and results are signed with different keys.
 - `answered_at` falls inside the run, and each question is answered once.
 
-## Choices that need a decision
+## Agreed choices
+
+The project owner agreed to these choices on 2026-12-29. Agreeing to a choice does not ratify a format.
 
 | Choice | Why |
 | --- | --- |
