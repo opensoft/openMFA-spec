@@ -1,0 +1,53 @@
+{
+  "profile": "openmfa.agent-check-result.v0",
+  "alg": "Ed25519",
+  "key_ref": "sha256:dda7d0f5bf621df2913633cbde58827dc40dfa5d7cdec6cf1ab8e7f5c5c5a11d",
+  "issuer": "openmfa.example",
+  "id": "result:example-2-passed",
+  "outcome": "passed",
+  "level": 2,
+  "service": "app.example",
+  "service_reference": "order-check-0042",
+  "registry": "openagent",
+  "agent_name": "example-works/W-17",
+  "agent_number": "1.3.6.1.4.1.32473.1.10427",
+  "checks": [
+    {
+      "check": "id-genuine",
+      "outcome": "passed",
+      "source": "openmfa"
+    },
+    {
+      "check": "key-answered",
+      "outcome": "passed",
+      "source": "openmfa"
+    },
+    {
+      "check": "key-belongs-to-agent",
+      "outcome": "passed",
+      "source": "registry"
+    },
+    {
+      "check": "id-active",
+      "outcome": "passed",
+      "source": "registry"
+    },
+    {
+      "check": "signed-out-copy",
+      "outcome": "passed",
+      "source": "registry"
+    },
+    {
+      "check": "owner-confirmations",
+      "outcome": "passed",
+      "source": "registry"
+    }
+  ],
+  "not_checked": [
+    "setup",
+    "live-behavior"
+  ],
+  "checked_at": 1800000700,
+  "expires_at": 1800000760,
+  "signature": "DKm92Upzq7l6RqsMGs1i7Tv6UC_T1nhCkE3yHGFoQuP2HpfbdTbIpd0aWoI8NysJp-pRVpYBpDR8ZJ8IEixZDw"
+}

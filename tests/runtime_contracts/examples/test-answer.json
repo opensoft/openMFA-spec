@@ -1,0 +1,14 @@
+{
+  "profile": "openmfa.test-answer.v0",
+  "alg": "Ed25519",
+  "key_ref": "sha256:1587d3294bc9d2dc38e8228a9372e1c8d305589a38b538cda154d6762b17da77",
+  "registry": "openagent",
+  "run_ref": "run:example-0001",
+  "agent_ref": "request:example-0001",
+  "challenge_digest": "sha256:76b9609fd05174bfb7e07a57cb59ced64476e96878362e99e60c3b09869ae88c",
+  "question_number": 1,
+  "question_digest": "sha256:68ca268daff7c6482c9762897873e0ef772f2352f6b1adeab6726eb9b5126a4c",
+  "answer_digest": "sha256:5f5a8ed8f139be6df7cf8f4a91d3e4649961a98c82fd521c18d6f292b031a319",
+  "answered_at": 1800000005,
+  "signature": "mdW-gR8nQ524593BxDhmohlVeoeH7eXFaUvADWV3QvqgxjkpPgPCvS5VhwbrUx5KffLHySdvQaZbX3Dj49NsDQ"
+}

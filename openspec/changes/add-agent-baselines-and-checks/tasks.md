@@ -12,7 +12,7 @@ The project owner [ratified the proposal](review/ratification-2026-12-29.md) on 
 
 ## 2. Hand over to one implementation feature
 
-- [ ] 2.1 Create the paired spec and code feature. Draft the schemas for the baseline header, the signed test answer and the check result with structural tests, agree on the test answer with openWallet, and keep the ratified schemas byte for byte.
+- [ ] 2.1 Create the paired spec and code feature. Draft the schemas for the baseline header, the signed test answer and the check result with structural tests, agree on the test answer with openWallet, and keep the ratified schemas byte for byte. The [draft formats](formats.md) are ready for review.
 - [ ] 2.2 Build checks first, against a stand-in registry. Cover both levels, every refusal, a suspension during the check and a lost reply.
 - [ ] 2.3 Build the test runner and baselines with synthetic agents. Cover early stops, declined questions, swapped and altered baselines, deletion, and both key changes.
 - [ ] 2.4 Measure how much a synthetic agent's answers vary between runs. Choose the number of repeats from that and record the method.

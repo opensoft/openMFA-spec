@@ -1,0 +1,15 @@
+{
+  "profile": "openmfa.agent-baseline.v0",
+  "alg": "Ed25519",
+  "key_ref": "sha256:09d40fc5cb3f8ac4b9be03969b368cedcd018e8afdc994cf82b177f4b615e143",
+  "issuer": "openmfa.example",
+  "id": "baseline:example-0001",
+  "registry": "openagent",
+  "request_ref": "request:example-0001",
+  "copy_key": "sha256:1587d3294bc9d2dc38e8228a9372e1c8d305589a38b538cda154d6762b17da77",
+  "test_set_version": 1,
+  "test_set_digest": "sha256:bffe3d5d628d01d3fbc88d787fa865cc45704b587a7107ed599426faf43c2c73",
+  "completed_at": 1800000600,
+  "sealed": "AAAAAAAAAAAAAAAA_o567Hv8jmfGUr7aDk4auMqz8WwdGTCZnTUTvkmkVOL8G0zyg8Go8Xk8w2OyJw",
+  "signature": "K2idRrwllOFkAnp4s6bOKzKbpyHNE8gRl99HWOrgWUQLMt1g5ZtZHtGJH_8qHrQUHkQmnm5rXarERdq33MFfDQ"
+}
