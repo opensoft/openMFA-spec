@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-29
+origin:
+  kind: ad_hoc
+  id: openMFA:adhoc:2026-12-29-add-biometric-evaluation-harness
+  reason: Phase 1 of the face-factor implementation plan: an offline evaluation harness and signed face policy so every threshold is measured.
+  approved_by: Brett Heap, 2026-12-29 instruction to draft the Phase 0 and Phase 1 OpenSpec proposals; drafting only, not approval, commissioning of implementation or ratification.
+  approved_on: 2026-12-29
