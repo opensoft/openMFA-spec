@@ -4,7 +4,7 @@ Work begins only after the project owner ratifies the [proposal](proposal.md). O
 
 ## 1. Settle the decisions
 
-- [ ] 1.1 Review each choice marked "Recommended" in the [design](design.md) and record it as accepted, changed or rejected.
+- [x] 1.1 Review the recommended choices in the [design](design.md) and record each as accepted, changed or rejected. All were accepted on 2026-12-28.
 - [ ] 1.2 Decide who may write, read and release the private questions, and where they are kept.
 - [ ] 1.3 Agree with openAgent on the agent ID format, the status statement and the service's reference. Update openAgent's sequence so that status is read after the key check.
 - [ ] 1.4 Agree with openWallet on main keys, copy keys and the rule that a wallet signs only for the service its agent contacted.

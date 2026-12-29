@@ -6,7 +6,7 @@
 
 openAgent's [ratified design](https://github.com/opensoft/openAgent-spec/blob/3de23127430a8abbc19c146b3735f18ca002e87b/openspec/changes/add-agent-id-registry/design.md) splits the work. openAgent issues agent IDs and keeps the official record. openWallet holds the agent's ID and keys. openMFA runs the tests and checks, and signs the results. This design covers openMFA's share.
 
-Choices marked **Settled** were made by the project owner in openAgent's design. Choices marked **Recommended** are new here and still need a decision.
+Every choice marked **Settled** is agreed. The project owner made some of them in openAgent's design and accepted the rest on 2026-12-28. That does not ratify this proposal. What is still undecided is under [Open Questions](#open-questions).
 
 ### Words used here
 
@@ -40,7 +40,7 @@ Choices marked **Settled** were made by the project owner in openAgent's design.
 
 These examples are public, so they must never be used in the real set.
 
-**Recommended:**
+**Also settled:**
 
 - Give each version a number and a digest of its whole contents. Any change to a question, the wording generator, the number of repeats or the completion rule makes a new version.
 - A new version of the test set never affects an existing ID. Each agent moves to it at its next baseline. Keep an older version available for as long as a current baseline depends on it, because answers to different versions cannot be compared.
@@ -71,7 +71,7 @@ A run is **complete** when every question has a signed answer in the time allowe
 
 When an agent has a new verified version, the registry first requests a level 2 check, then starts a run with that copy's key.
 
-**Recommended:** openMFA trusts no registry by default. An operator configures each one. The same interface can later serve an accredited organization's own registry.
+**Settled:** openMFA trusts no registry by default. An operator configures each one. The same interface can later serve an accredited organization's own registry.
 
 ### 3. Seal the baseline and tie it to one request
 
@@ -83,13 +83,13 @@ When an agent has a new verified version, the registry first requests a level 2 
 
 **The first baseline cannot name the agent's number**, because openAgent assigns the number only after the tests are complete. The label therefore carries the registry's request reference, and the registry records which agent that request became.
 
-**Settled:** openMFA keeps no copy. **Recommended:** hold the sealed baseline only until the registry confirms that it is stored, or until the run's deadline passes. Without this, one lost reply would force the agent to take every test again.
+**Settled:** openMFA keeps no lasting copy. It holds the sealed baseline only until the registry confirms that it is stored, or until the run's deadline passes. Without this, one lost reply would force the agent to take every test again.
 
 ### 4. Plan for key changes from the start
 
 A baseline can matter for years, and keys do not last that long.
 
-**Recommended:**
+**Settled:**
 
 - Use separate keys for signing baselines, signing check results and sealing.
 - Keep earlier public signing keys available, so an old baseline can still be recognized after a new key takes over.
@@ -117,7 +117,7 @@ sequenceDiagram
 
 The random message is the ratified [challenge](../../../contracts/challenge-v0.schema.json), unchanged. The registry is the caller, the service is the audience and the agent is the subject.
 
-**Recommended:** ask for status after the key check, with a new random value that the statement must repeat. An agent can take up to 120 seconds to answer. If openMFA used a status from before the challenge, it could pass an agent that was suspended while it was answering.
+**Settled:** ask for status after the key check, with a new random value that the statement must repeat. An agent can take up to 120 seconds to answer. If openMFA used a status from before the challenge, it could pass an agent that was suspended while it was answering.
 
 The agent says which of its recorded keys it will use by sending a reference, never the key itself. An agent may have more than one unexpired copy key, for example just after a new sign-out.
 
@@ -133,7 +133,7 @@ The agent says which of its recorded keys it will use by sending a reference, ne
 
 **Settled:** these outcomes, and that levels 3 and 4 are refused as unsupported. openMFA never swaps in a lower level.
 
-**Recommended:** sign only **passed** and **unknown**. A refusal returns a fixed answer with no signed result, as in the ratified receipt. A program that checks the signature and forgets to read the outcome can then never mistake a refusal for a pass. It could still misread an unknown, so the outcome comes first in the format and the conformance tests must cover it.
+**Settled:** sign only **passed** and **unknown**. A refusal returns a fixed answer with no signed result, as in the ratified receipt. A program that checks the signature and forgets to read the outcome can then never mistake a refusal for a pass. It could still misread an unknown, so the outcome comes first in the format and the conformance tests must cover it.
 
 ### 7. Say where each fact came from
 
@@ -149,7 +149,7 @@ openMFA sees some facts for itself and takes others from the registry. A result 
 
 The result names the service, the service's own reference, the agent's name and full number, the level, the overall outcome, each check that ran with its own outcome and source, and each check that did not run. It lasts at most 60 seconds, and never longer than the status statement, the copy key, the ID or the signing key.
 
-**Recommended:** make this a separate signed record instead of adding fields to the ratified receipt. A receipt is evidence for the caller that asked and is used once. A check result is passed on to a service and also lists what was not checked. The [earlier plan](https://github.com/opensoft/openMFA-spec/blob/d88c70e1716276da0272275cd559de20c9a3f325/ideation/brainstorm/openmfa-agent-authentication-plan.md) for a wider receipt can continue separately.
+**Settled:** make this a separate signed record instead of adding fields to the ratified receipt. A receipt is evidence for the caller that asked and is used once. A check result is passed on to a service and also lists what was not checked. The [earlier plan](https://github.com/opensoft/openMFA-spec/blob/d88c70e1716276da0272275cd559de20c9a3f325/ideation/brainstorm/openmfa-agent-authentication-plan.md) for a wider receipt can continue separately.
 
 ### 8. What this keeps and changes from the earlier note
 
