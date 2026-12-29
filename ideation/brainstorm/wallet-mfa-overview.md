@@ -23,6 +23,8 @@ The current product is a Triad scaffold and this design packet. Runtime endpoint
 - [Verification synthesis](wallet-mfa-synthesis-verification-service.md)
   - [Custody boundary](wallet-mfa-verifier-boundary.md)
   - [Service records](wallet-mfa-service-records.md)
+- [Face verification and PAD factor](openmfa-face-verification-factor.md)
+  - [Face factor mitigation and implementation plan](openmfa-face-factor-implementation-plan.md)
 
 ## Triad ownership and license
 
