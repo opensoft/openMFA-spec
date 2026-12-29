@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-28
+origin:
+  kind: ad_hoc
+  id: openMFA:adhoc:2026-12-28-add-agent-baselines-and-checks
+  reason: Supply the starter tests, signed baselines and check results that openAgent's ratified agent ID registry depends on.
+  approved_by: Project owner, direct 2026-12-28 instruction to draft this proposal; drafting only, not ratification or implementation.
+  approved_on: 2026-12-28

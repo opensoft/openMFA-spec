@@ -1,0 +1,25 @@
+# Delivery sequence
+
+Work begins only after the project owner ratifies the [proposal](proposal.md). One Speckit feature then owns the detailed task list. This file tracks the decisions and what that feature must show.
+
+## 1. Settle the decisions
+
+- [ ] 1.1 Review each choice marked "Recommended" in the [design](design.md) and record it as accepted, changed or rejected.
+- [ ] 1.2 Decide who may write, read and release the private questions, and where they are kept.
+- [ ] 1.3 Agree with openAgent on the agent ID format, the status statement and the service's reference. Update openAgent's sequence so that status is read after the key check.
+- [ ] 1.4 Agree with openWallet on main keys, copy keys and the rule that a wallet signs only for the service its agent contacted.
+- [ ] 1.5 Record the owner's ratification, including which signed formats it covers.
+
+## 2. Hand over to one implementation feature
+
+- [ ] 2.1 Create the paired spec and code feature. Draft the schemas for the baseline header and the check result with structural tests, and keep the ratified schemas byte for byte.
+- [ ] 2.2 Build checks first, against a stand-in registry. Cover both levels, every refusal, a suspension during the check and a lost reply.
+- [ ] 2.3 Build the test runner and baselines with synthetic agents. Cover early stops, declined questions, swapped and altered baselines, deletion, and both key changes.
+- [ ] 2.4 Measure how much a synthetic agent's answers vary between runs. Choose the number of repeats from that and record the method.
+- [ ] 2.5 Verify that no question, answer or baseline content appears in a repository, log, error or result.
+- [ ] 2.6 Record isolated evidence separately from any claim about real agents.
+
+## 3. Ask for separate decisions
+
+- [ ] 3.1 Request approval before testing any real agent or connecting a live registry.
+- [ ] 3.2 Propose live challenges, setup checks and the use of baselines in decisions as later changes, with measured error rates.
