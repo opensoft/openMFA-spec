@@ -36,6 +36,10 @@ openMFA signs a [result](../../../contracts/agent-check-result-v0.schema.json) f
 
 A service verifies the signature, then the outcome, level, service, its own reference and the expiry. A refusal has no result.
 
+A program that checks only the signature could still take an unknown for a pass. The format cannot prevent that, so the conformance tests must cover it. The schema only keeps the two apart: "unknown" appears only with overdue confirmations, and "passed" never does.
+
+**Correction to the design:** the approved design said that the outcome would come first in the format. Canonical JSON sorts fields by name, so it cannot. The project owner approved correcting that sentence on 2026-12-29.
+
 ## Rules that the formats alone cannot enforce
 
 - A result lasts at most 60 seconds, and no longer than the status statement, the copy key, the ID or openMFA's signing key.
@@ -50,8 +54,6 @@ The project owner agreed to these choices on 2026-12-29. Agreeing to a choice do
 | --- | --- |
 | Keep the lock separate from the baseline | The design wants both a signed baseline and a sealing key that can be replaced. One record cannot do both. The lock names the sealing key, and the baseline names the signing key. |
 | Name the run's challenge in each test answer | It ties every answer to a service that the wallet has already checked |
-
-**One sentence in the design needs correcting.** It says the outcome comes first in the format. Canonical JSON sorts fields by name, so nothing can be put first. The format protects against misreading in another way: "unknown" can appear only with overdue confirmations, and "passed" never can.
 
 ## Examples
 

@@ -137,7 +137,7 @@ The agent says which of its recorded keys it will use by sending a reference, ne
 
 **Settled:** these outcomes, and that levels 3 and 4 are refused as unsupported. openMFA never swaps in a lower level.
 
-**Settled:** sign only **passed** and **unknown**. A refusal returns a fixed answer with no signed result, as in the ratified receipt. A program that checks the signature and forgets to read the outcome can then never mistake a refusal for a pass. It could still misread an unknown, so the outcome comes first in the format and the conformance tests must cover it.
+**Settled:** sign only **passed** and **unknown**. A refusal returns a fixed answer with no signed result, as in the ratified receipt. A program that checks the signature and forgets to read the outcome can then never mistake a refusal for a pass. It could still misread an unknown. The format cannot prevent that, because canonical JSON sorts fields by name and the outcome cannot be placed first. The conformance tests must therefore cover it.
 
 ### 7. Say where each fact came from
 
