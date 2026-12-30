@@ -41,5 +41,5 @@ The first pilot is one synthetic codeXfactory resource with agent authentication
 ## Cross-system navigation
 
 - [Shared architecture](https://github.com/opensoft/openxFactory/blob/main/ideation/brainstorm/wallet-mfa-overview.md)
-- [Wallet profile](https://github.com/opensoft/openWallet-spec/blob/docs/wallet-mfa-design/ideation/brainstorm/wallet-mfa-overview.md)
+- [Wallet profile](https://github.com/opensoft/openWallet-spec/blob/main/ideation/brainstorm/wallet-mfa-overview.md)
 - [codeXfactory pilot](https://github.com/codeXfactory/codexFactory/blob/main/ideation/brainstorm/wallet-mfa-overview.md)
