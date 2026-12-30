@@ -16,9 +16,9 @@ This is Phase 1 of the [implementation plan](../../../ideation/brainstorm/openmf
 
 - **Offline evaluation harness** (`qualification/biometric/evaluate.py`, code leg). It reads a labelled score manifest of genuine and impostor comparisons tagged with capture channel and optional demographic strata.
   - It selects the threshold at which the exact (Clopper-Pearson) upper 95% bound of FMR is at most the target FMR.
-  - It reports FMR and FNMR with intervals, per channel and per stratum, and the max/min ratios across strata.
+  - It reports FMR and FNMR with intervals, per channel and per stratum, and the max/min ratios across strata, computed on per-stratum upper bounds so they are always defined.
   - It reports `insufficient` where sample counts cannot support the target. The rule of three gives at least 3 / target impostor comparisons at zero observed errors.
-- **PAD evaluation** in the same harness. It computes APCER per attack species, the worst-case species APCER, BPCER, and IAPAR with intervals, under the protocol from Phase 0.
+- **PAD evaluation** in the same harness. It computes APCER per attack species, the worst-case species APCER, and BPCER with intervals, under the protocol from Phase 0. IAPAR needs linked authentication outcomes. Phase 1 records it as `not-measured`; the end-to-end runner (after Phase 2) measures it.
 - **Scoring step** (`qualification/biometric/score.py`, optional `openmfa-runtime[biometric]` extra). It turns a capture manifest into a score manifest through a `ModelBackend` interface, with an ONNX Runtime backend. Models are admitted only by a valid model manifest whose digest matches the artifact. The harness itself needs no ML dependency.
 - **Face policy record** (draft schema `contracts/face-policy.v0.schema.json`, spec leg). It holds:
   - model manifest digests;

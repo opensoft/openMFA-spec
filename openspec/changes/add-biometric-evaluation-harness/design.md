@@ -73,7 +73,7 @@ The Clopper-Pearson bound is computed with a pure-Python beta inverse via bisect
 
 ### D4. Demographic differentials
 
-For every stratum, the harness reports FMR and FNMR (and BPCER and APCER for PAD) at the global threshold, with intervals and counts. Ratios are max/min across strata with sufficient counts. Strata below the sufficiency rule are listed as `insufficient`, never omitted and never treated as passing. Demographic labels appear only as aggregate stratum names in the report.
+For every stratum, the harness reports FMR and FNMR (and BPCER and APCER for PAD) at the global threshold, with intervals and counts. Ratios are max/min across strata with sufficient counts. They are computed on each stratum's one-sided 95% upper bound, which is always positive, so a ratio is defined even when strata observe zero errors. Observed rates are reported beside them. In addition, every sufficient stratum's FMR upper bound must be at or below the declared FMR ceiling, which matches the per-group FMR bar in Phase 0. Strata below the sufficiency rule are listed as `insufficient`, never omitted and never treated as passing. Demographic labels appear only as aggregate stratum names in the report.
 
 ### D5. PAD metrics
 
@@ -81,7 +81,7 @@ At the policy's PAD decision threshold, the harness reports:
 - APCER per species, with upper bound;
 - the worst-case species APCER;
 - BPCER;
-- IAPAR, measured as the fraction of attack attempts that end in acceptance.
+- IAPAR is **not measured** in Phase 1. It is the fraction of attack attempts that end in authentication acceptance, so it needs each attempt's linked comparison and PAD outcome through the full decision. A per-attempt PAD score gives APCER, not IAPAR. The policy records `iapar: {"status": "not-measured"}` until the end-to-end runner, which needs Phase 2, supplies linked outcomes. No Phase 1 policy can satisfy an IAPAR requirement.
 
 It uses ISO/IEC 30107-3 vocabulary, and the report is labelled "30107-3-aligned self-evaluation". A species with fewer attempts than the Phase 0 protocol minimum is `insufficient`.
 
@@ -94,7 +94,7 @@ It uses ISO/IEC 30107-3 vocabulary, and the report is labelled "30107-3-aligned 
 - `threshold`, `target_fmr`;
 - `measured` (FMR and FNMR with intervals and counts, per channel);
 - `strata` (aggregate rates, ratios, insufficient list);
-- `pad` (per-species APCER, worst-case, BPCER, IAPAR, decision threshold);
+- `pad` (per-species APCER, worst-case, BPCER, decision threshold, and `iapar` with status `not-measured` in Phase 1);
 - `ceilings` (declared FMR, FNMR and stratum-ratio ceilings, plus PAD limits);
 - `dataset_sha256`, `evaluation_tool` (code-leg commit);
 - `not_before`, `expires_at`;
@@ -107,7 +107,8 @@ The signature input is ASCII `openMFA.face-policy.v0`, NUL, then the RFC 8785 by
 `policy.py sign` refuses:
 - any report with an `insufficient` global result;
 - any measured upper bound above its declared ceiling;
-- any stratum ratio above its ceiling;
+- any stratum ratio (on upper bounds) above its ceiling;
+- any sufficient stratum whose FMR upper bound is above the FMR ceiling;
 - any PAD worst-case species above its limit.
 
 The ceilings are inputs from the deployment. The tool does not invent defaults.
@@ -118,11 +119,12 @@ The ceilings are inputs from the deployment. The tool does not invent defaults.
 - `policy-unsigned`;
 - `policy-signature-invalid`;
 - `policy-key-untrusted`;
-- `policy-expired`;
+- `policy-not-yet-valid` (now before `not_before`);
+- `policy-expired` (now at or after `expires_at`);
 - `policy-model-mismatch`;
 - `policy-schema-invalid`.
 
-The loaded model manifest digests must equal the policy's by role, exactly.
+A policy loads only when `not_before <= now < expires_at`. The loaded model manifest digests must equal the policy's by role, exactly.
 
 ### D9. Synthetic fixtures
 

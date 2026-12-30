@@ -27,14 +27,26 @@ The harness SHALL report `insufficient` when the impostor count is below `ceil(3
 - **THEN** it is listed as `insufficient` and is neither omitted nor counted as passing.
 
 ### Requirement: Demographic differentials are reported and gated
-The harness SHALL report per-stratum error rates with intervals and counts at the global threshold, and the max/min ratio across sufficient strata. Signing SHALL refuse when any ratio exceeds its declared ceiling. Reports SHALL contain only aggregate stratum data.
+The harness SHALL report per-stratum error rates with intervals and counts at the global threshold, and the max/min ratio across sufficient strata. Ratios SHALL be computed on each stratum's one-sided 95% upper bound, so they are defined when observed error counts are zero; observed rates SHALL be reported alongside. Signing SHALL refuse when any ratio exceeds its declared ceiling, or when any sufficient stratum's FMR upper bound exceeds the FMR ceiling. Reports SHALL contain only aggregate stratum data.
+
+#### Scenario: All strata observe zero false matches
+- **WHEN** every sufficient stratum observes zero false matches
+- **THEN** the FMR ratio is computed on the strata's upper bounds, reported as a finite value with the zero observed rates, and gated like any other ratio.
+
+#### Scenario: One stratum zero, another positive
+- **WHEN** one sufficient stratum observes zero false matches and another observes some
+- **THEN** the ratio is the larger upper bound over the smaller, finite and deterministic, and signing applies the ratio ceiling and the per-stratum FMR ceiling.
 
 #### Scenario: Ratio above ceiling
 - **WHEN** the FNMR ratio across strata exceeds the declared ceiling
 - **THEN** signing refuses and names the exceeded ceiling.
 
 ### Requirement: PAD is measured per attack species
-The harness SHALL report APCER with an upper bound for each attack species in the governance protocol, plus the worst-case species APCER, BPCER and impostor attack presentation accept rate. It SHALL label the result a self-evaluation aligned with ISO/IEC 30107-3, never a certification.
+The harness SHALL report APCER with an upper bound for each attack species in the governance protocol, plus the worst-case species APCER and BPCER. It SHALL record the impostor attack presentation accept rate as `not-measured` until linked end-to-end authentication outcomes are supplied, and a `not-measured` value SHALL NOT satisfy any IAPAR requirement. It SHALL label the result a self-evaluation aligned with ISO/IEC 30107-3, never a certification.
+
+#### Scenario: IAPAR without linked outcomes
+- **WHEN** the input supplies per-attempt PAD scores without linked authentication outcomes
+- **THEN** IAPAR is recorded as `not-measured` and no policy or profile can rely on it.
 
 #### Scenario: Missing species
 - **WHEN** a PAD set lacks attempts for a species in the protocol
@@ -62,11 +74,15 @@ A face policy SHALL be signed with Ed25519 over the ASCII context `openMFA.face-
 - **THEN** verification fails.
 
 ### Requirement: Policy loading refuses by default
-`load_face_policy` SHALL refuse with a fixed code an unsigned, tampered, untrusted-key, expired, schema-invalid or model-mismatched policy. It SHALL require the loaded model manifest digests to equal the policy's by role.
+`load_face_policy` SHALL load a policy only when `not_before <= now < expires_at`. It SHALL refuse with a fixed code an unsigned, tampered, untrusted-key, not-yet-valid, expired, schema-invalid or model-mismatched policy. It SHALL require the loaded model manifest digests to equal the policy's by role.
 
 #### Scenario: Model swapped after signing
 - **WHEN** a deployment loads a comparison model whose manifest digest differs from the policy's
 - **THEN** loading refuses with `policy-model-mismatch`.
+
+#### Scenario: Policy staged for the future
+- **WHEN** the current time is before the policy's `not_before`
+- **THEN** loading refuses with `policy-not-yet-valid`.
 
 #### Scenario: Expired policy
 - **WHEN** the current time is at or after the policy's `expires_at`
