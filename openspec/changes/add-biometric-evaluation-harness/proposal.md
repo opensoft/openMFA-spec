@@ -33,7 +33,7 @@ This is Phase 1 of the [implementation plan](../../../ideation/brainstorm/openmf
 
   It is signed with Ed25519 over `openMFA.face-policy.v0`, NUL, then the RFC 8785 canonical record, matching the receipt signing pattern.
 - **Policy signing and loading** (`qualification/biometric/policy.py`). It signs only a report that meets its declared ceilings.
-  - A `load_face_policy` check refuses an unsigned, tampered, expired or model-mismatched policy. Later phases reuse it unchanged.
+  - A `load_face_policy` check refuses an unsigned, tampered, not-yet-valid, expired, model-mismatched or preprocessing-mismatched policy. Later phases reuse it unchanged.
   - The deployment holds the signing key; public tests use generated throwaway keys.
 - **Synthetic fixtures only.** A deterministic random-projection stand-in model and synthetic score sets, so CI needs no weights and no real faces.
 - **Evaluation report** (draft schema `contracts/face-evaluation-report.v0.schema.json`). It reports error rates only, with no `confidence`, `probability` or raw per-subject fields.

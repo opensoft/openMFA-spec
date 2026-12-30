@@ -115,16 +115,17 @@ The ceilings are inputs from the deployment. The tool does not invent defaults.
 
 ### D8. Loader for later phases
 
-`load_face_policy(record, *, trusted_keys, loaded_manifests, now)` returns a frozen policy, or raises `MFAError` with one fixed code:
+`load_face_policy(record, *, trusted_keys, loaded_manifests, active_preprocessing_version, now)` returns a frozen policy, or raises `MFAError` with one fixed code:
 - `policy-unsigned`;
 - `policy-signature-invalid`;
 - `policy-key-untrusted`;
 - `policy-not-yet-valid` (now before `not_before`);
 - `policy-expired` (now at or after `expires_at`);
 - `policy-model-mismatch`;
+- `policy-preprocessing-mismatch`;
 - `policy-schema-invalid`.
 
-A policy loads only when `not_before <= now < expires_at`. The loaded model manifest digests must equal the policy's by role, exactly.
+A policy loads only when `not_before <= now < expires_at`. The loaded model manifest digests must equal the policy's by role, exactly, and the active preprocessing version must equal the policy's `preprocessing_version`. A threshold evaluated under one pipeline never applies to another.
 
 ### D9. Synthetic fixtures
 

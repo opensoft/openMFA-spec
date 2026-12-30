@@ -43,7 +43,15 @@ Proofing uses a certified vendor whose result is referenced, not re-performed.
 
 ### D2. Device user verification first
 
-Before any profile requires server-side face, the governance record states whether the possession factor can evidence local user verification. Where it can, the profile uses that and needs no server-side biometric data, template custody or model licence. The answer is recorded as `unknown` until openWallet contract evidence is cited. It must not be assumed.
+Before any profile requires server-side face, the governance record states whether the possession factor can evidence local user verification, and the verification modality. Modalities are classified separately:
+
+| Evidence | Classification |
+| --- | --- |
+| Device biometric gated the key (modality evidenced) | Possession + inherence |
+| Device PIN or passcode gated the key | Possession + knowledge; not inherence |
+| User verification asserted, modality not evidenced | Not inherence |
+
+Only evidenced biometric local verification may stand in for server-side face in a profile that requires inherence. PIN-backed verification may satisfy a profile that requires any second factor, but never one that requires inherence. The answer is recorded as `unknown` until openWallet contract evidence is cited. It must not be assumed.
 
 ### D3. Model path
 

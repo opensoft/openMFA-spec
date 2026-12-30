@@ -16,7 +16,11 @@ openMFA SHALL treat any face method as evidence that is valid only inside a chal
 - **THEN** the governance record directs it to a certified proofing provider whose result is referenced, not re-performed by openMFA.
 
 ### Requirement: Device user verification is decided before server-side face
-The governance record SHALL state, with cited openWallet evidence or as `unknown`, whether the possession factor can evidence local user verification. A profile SHALL NOT require server-side face while that answer is unrecorded.
+The governance record SHALL state, with cited openWallet evidence or as `unknown`, whether the possession factor can evidence local user verification and its modality. Only evidenced biometric local verification SHALL be classified as inherence. PIN or passcode verification SHALL be classified as knowledge, and verification of unevidenced modality SHALL NOT be classified as inherence. A profile SHALL NOT require server-side face while that answer is unrecorded.
+
+#### Scenario: PIN-gated key
+- **WHEN** the evidence shows the wallet key was unlocked by a device PIN
+- **THEN** it is classified as possession plus knowledge and cannot replace a face check in a profile requiring inherence.
 
 #### Scenario: Answer not yet evidenced
 - **WHEN** no openWallet contract evidence is cited

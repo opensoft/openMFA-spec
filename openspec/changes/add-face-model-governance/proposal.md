@@ -21,7 +21,7 @@ The published AdaFace weights are now licensed for non-commercial research only.
 ## What Changes
 
 - **Scope decision.** Record the face factor as optional step-up evidence, always inside a challenge that also verifies a current possession binding. It is never standalone, never in browser-only flows without possession, and never Day-0 proofing; a certified vendor remains there.
-- **Device user-verification question.** Record whether the wallet possession factor can carry evidence of local user verification (device biometric or PIN gating the key). If it can, that satisfies possession plus inherence for a profile with no server-side biometric data. The answer decides which profiles need server-side face at all.
+- **Device user-verification question.** Record whether the wallet possession factor can carry evidence of local user verification, and of which modality. Only evidence that a device biometric gated the key counts as inherence; that would satisfy possession plus inherence with no server-side biometric data. A device PIN or passcode is knowledge, not inherence. Unevidenced modality is not inherence. The answer decides which profiles need server-side face at all.
 - **Model path decision.** Name the paths in order, each run behind one model interface:
   1. AuraFace v1 (Apache-2.0 weights) with the YuNet detector (MIT) as the open reference path.
   2. A commercial AdaFace licence from MSU Technologies as the fallback.

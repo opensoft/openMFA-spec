@@ -74,11 +74,15 @@ A face policy SHALL be signed with Ed25519 over the ASCII context `openMFA.face-
 - **THEN** verification fails.
 
 ### Requirement: Policy loading refuses by default
-`load_face_policy` SHALL load a policy only when `not_before <= now < expires_at`. It SHALL refuse with a fixed code an unsigned, tampered, untrusted-key, not-yet-valid, expired, schema-invalid or model-mismatched policy. It SHALL require the loaded model manifest digests to equal the policy's by role.
+`load_face_policy` SHALL load a policy only when `not_before <= now < expires_at`. It SHALL refuse with a fixed code an unsigned, tampered, untrusted-key, not-yet-valid, expired, schema-invalid, model-mismatched or preprocessing-mismatched policy. It SHALL require the loaded model manifest digests to equal the policy's by role and the active preprocessing version to equal the policy's.
 
 #### Scenario: Model swapped after signing
 - **WHEN** a deployment loads a comparison model whose manifest digest differs from the policy's
 - **THEN** loading refuses with `policy-model-mismatch`.
+
+#### Scenario: Preprocessing changed, models unchanged
+- **WHEN** the active preprocessing version differs from the policy's while the model digests match
+- **THEN** loading refuses with `policy-preprocessing-mismatch`.
 
 #### Scenario: Policy staged for the future
 - **WHEN** the current time is before the policy's `not_before`
