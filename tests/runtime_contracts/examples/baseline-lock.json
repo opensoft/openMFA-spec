@@ -1,0 +1,11 @@
+{
+  "profile": "openmfa.baseline-lock.v0",
+  "alg": "Ed25519",
+  "key_ref": "sha256:09d40fc5cb3f8ac4b9be03969b368cedcd018e8afdc994cf82b177f4b615e143",
+  "issuer": "openmfa.example",
+  "baseline_digest": "sha256:8530c3da9ec5051d7777846603755d50e1cc8f4ca798494654bf8fa9c2b60385",
+  "sealing_key_ref": "sealing-key:example-1",
+  "locked_key": "AAAAAAAAAAAAAAAAW-R25yb_D_YWwLDXNUhajrdzOVkdhacWnxZ0ws978nMcLFTPky3O1WfaQKz-hYjc",
+  "locked_at": 1800000600,
+  "signature": "p0apKnPUJLqMmk9z-PIbh-pFqCBhBky4zsGgMOktqKcxtHH-jmuBh3RsyupRGXTEmIzjPNZXihDwBb8M0yc5BA"
+}
