@@ -1,6 +1,6 @@
-# Draft record formats
+# Record formats
 
-**Draft for review. None of these formats is ratified.** This page covers the four new records that openMFA defines. openAgent's formats page lists all eight records that the three projects exchange and the rules they share. [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Design](design.md)
+**Ratified on 2026-12-29 for implementation and isolated testing only.** The [decision record](review/ratification-formats-2026-12-29.md) lists the exact files. This page covers the four new records that openMFA defines. openAgent's formats page lists all eight records that the three projects exchange and the rules they share. [Baseline requirements](specs/agent-baseline/spec.md) · [Check requirements](specs/agent-check/spec.md) · [Design](design.md)
 
 ## Test answer
 
@@ -48,7 +48,7 @@ A program that checks only the signature could still take an unknown for a pass.
 
 ## Agreed choices
 
-The project owner agreed to these choices on 2026-12-29. Agreeing to a choice does not ratify a format.
+The project owner agreed to these choices on 2026-12-29.
 
 | Choice | Why |
 | --- | --- |
