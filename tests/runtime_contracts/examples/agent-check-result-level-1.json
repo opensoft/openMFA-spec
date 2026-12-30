@@ -26,15 +26,19 @@
       "check": "key-belongs-to-agent",
       "outcome": "passed",
       "source": "registry"
+    },
+    {
+      "check": "id-active",
+      "outcome": "passed",
+      "source": "registry"
     }
   ],
   "not_checked": [
-    "current-status",
     "sign-out",
     "setup",
     "live-behavior"
   ],
   "checked_at": 1800000700,
   "expires_at": 1800000760,
-  "signature": "kj47xGUNW8x2wf_pcGywbZq-L-XcGcw4pq6WI_jbMhnUhz0QxBl6LH2sTIIv6t7eOI6r6tD8TlI9uOv93qkQCg"
+  "signature": "bXvkfstQryMtZcM4MWGzHB-X29xSb4JFTBAmRzG9AH_EJiIaugEMCIsa_mrAP-MqE0rS2uUS3d_U8Z8p4I5tDQ"
 }

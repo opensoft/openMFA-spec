@@ -23,7 +23,7 @@ openMFA's ratified first version confirms that someone holds a wallet key, and i
 - Add a **starter test set**: small, versioned and private. It asks free choices with no right answer, and made-up situations where the agent's own rules decide the response.
 - Run the test set when a configured registry asks. A run ends as **complete** or **incomplete**. There is no score, pass mark or grade.
 - Turn a complete run into a **baseline** that only openMFA can open and anyone holding openMFA's public key can recognize as unchanged. The registry stores it. openMFA keeps no lasting copy.
-- Run a **check** for a named service, using the ratified key check unchanged. Level 1 confirms the ID and key. Level 2 also confirms that the ID is active and this is the signed-out copy. Ask the registry for the agent's status after the key check, so that a suspension made during the check still counts.
+- Run a **check** for a named service, using the ratified key check unchanged. Level 1 confirms the ID and key and that the ID is active. Level 2 also confirms that this is the signed-out copy. Ask the registry for the agent's status after the key check, so that a suspension made during the check still counts.
 - Sign a new, short-lived **check result** that lists what was checked, what was not, and which facts openMFA saw for itself.
 
 ## Capabilities

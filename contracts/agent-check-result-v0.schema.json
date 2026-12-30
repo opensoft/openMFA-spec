@@ -1,7 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:openmfa:agent-check-result:v0",
-  "$comment": "Draft for review. Not ratified.",
   "title": "The result of one agent check for one service",
   "type": "object",
   "additionalProperties": false,
@@ -147,12 +146,16 @@
               "check": "key-belongs-to-agent",
               "outcome": "passed",
               "source": "registry"
+            },
+            {
+              "check": "id-active",
+              "outcome": "passed",
+              "source": "registry"
             }
           ]
         },
         "not_checked": {
           "const": [
-            "current-status",
             "sign-out",
             "setup",
             "live-behavior"

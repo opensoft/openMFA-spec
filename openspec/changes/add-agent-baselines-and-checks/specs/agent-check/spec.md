@@ -44,7 +44,7 @@ openMFA SHALL verify the agent ID's signature against the issuer key configured 
 
 ### Requirement: Status read after the key check
 
-openMFA SHALL ask the registry for a signed status statement only after the key check succeeds. The request SHALL carry a new random value and the statement SHALL repeat it. The statement SHALL cover the same agent ID and key and SHALL say whether the ID is active, whether the key belongs to the signed-out copy and whether the owner's reports are overdue. openMFA SHALL NOT use an earlier statement.
+openMFA SHALL ask the registry for a signed status statement only after the key check succeeds. The request SHALL carry a new random value and the statement SHALL repeat it. The statement SHALL cover the same agent ID and key and SHALL say whether the ID is active, whether the key can still be used, whether the key belongs to the signed-out copy and whether the owner's reports are overdue. openMFA SHALL NOT use an earlier statement.
 
 #### Scenario: An ID is suspended during a check
 
@@ -63,7 +63,7 @@ openMFA SHALL ask the registry for a signed status statement only after the key 
 
 ### Requirement: Passed, unknown or refused
 
-A check SHALL end as passed, unknown or refused. Level 1 SHALL pass when the ID is genuine, the key answers and the registry does not report the ID as suspended, expired or retired. Level 2 SHALL also require an active ID and the key of the signed-out copy. When those are met but the owner's reports are overdue, level 2 SHALL end as unknown. Every other case SHALL be refused.
+A check SHALL end as passed, unknown or refused. Level 1 SHALL pass when the ID is genuine, the key answers and the registry states that the ID is active and the key can still be used. Level 2 SHALL also require the key of the signed-out copy. When those are met but the owner's reports are overdue, level 2 SHALL end as unknown. Every other case SHALL be refused.
 
 #### Scenario: An older copy asks at each level
 
@@ -82,7 +82,7 @@ openMFA SHALL sign a result only when a check ends as passed or unknown. The res
 #### Scenario: Level 1 passes
 
 - **WHEN** a level 1 check passes
-- **THEN** the result lists current status, sign-out, setup and live behavior as not checked
+- **THEN** the result lists the active ID as stated by the registry, and sign-out, setup and live behavior as not checked
 
 #### Scenario: A check is refused
 

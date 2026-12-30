@@ -1,7 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:openmfa:test-answer:v0",
-  "$comment": "Draft for review. Not ratified.",
   "title": "A copy key's signature over one answer in a test run",
   "type": "object",
   "additionalProperties": false,

@@ -30,8 +30,8 @@ openMFA signs a [result](../../../contracts/agent-check-result-v0.schema.json) f
 
 | Level | Outcome | Checked | Not checked |
 | --- | --- | --- | --- |
-| 1 | passed | ID, key | Current status, sign-out, setup, live behavior |
-| 2 | passed | ID, key, status, signed-out copy, owner's confirmations | Setup, live behavior |
+| 1 | passed | ID, key, active status | Sign-out, setup, live behavior |
+| 2 | passed | ID, key, active status, signed-out copy, owner's confirmations | Setup, live behavior |
 | 2 | unknown | The same, with the confirmations overdue | Setup, live behavior |
 
 A service verifies the signature, then the outcome, level, service, its own reference and the expiry. A refusal has no result.
@@ -54,6 +54,7 @@ The project owner agreed to these choices on 2026-12-29. Agreeing to a choice do
 | --- | --- |
 | Keep the lock separate from the baseline | The design wants both a signed baseline and a sealing key that can be replaced. One record cannot do both. The lock names the sealing key, and the baseline names the signing key. |
 | Name the run's challenge in each test answer | It ties every answer to a service that the wallet has already checked |
+| List the active ID as checked at level 1 | openMFA asks the registry at both levels and refuses an ID that is not active. An earlier rule listed current status as not checked. |
 
 ## Examples
 

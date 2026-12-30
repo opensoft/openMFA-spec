@@ -1,7 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:openmfa:baseline-lock:v0",
-  "$comment": "Draft for review. Not ratified.",
   "title": "The locked data key for one sealed baseline",
   "type": "object",
   "additionalProperties": false,

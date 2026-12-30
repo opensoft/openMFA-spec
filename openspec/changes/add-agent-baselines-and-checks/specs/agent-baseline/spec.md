@@ -83,7 +83,7 @@ A run SHALL be complete only when every question has an accepted answer in the t
 
 ### Requirement: Sealed and signed baseline
 
-A complete run SHALL produce a baseline that holds the pattern of answers and their number for each kind of question. It SHALL hold no question text and no raw answers. Only openMFA SHALL be able to open it. Its readable label SHALL name the registry's request reference, a digest of the agent's key, the test set version and digest, the completion time and the openMFA keys used. openMFA's signature SHALL cover both the label and the sealed contents. openMFA SHALL open a baseline only for a test or check in progress.
+A complete run SHALL produce a baseline that holds the pattern of answers and their number for each kind of question. It SHALL hold no question text and no raw answers. Only openMFA SHALL be able to open it. Its readable label SHALL name the registry's request reference, a digest of the agent's key, the test set version and digest, the completion time and openMFA's signing key. openMFA's signature SHALL cover both the label and the sealed contents. openMFA SHALL open a baseline only for a test or check in progress.
 
 #### Scenario: An agent gets its first baseline
 
@@ -102,7 +102,7 @@ A complete run SHALL produce a baseline that holds the pattern of answers and th
 
 ### Requirement: No lasting copy
 
-openMFA SHALL delete an agent's raw answers when its run ends. It SHALL delete its own sealed copy when the registry confirms storage or when the run's deadline passes, whichever comes first. It SHALL keep only the run's reference, test set version, times and outcome.
+openMFA SHALL delete an agent's raw answers when its run ends. It SHALL delete its own sealed copy and its lock when the registry confirms storage or when the run's deadline passes, whichever comes first. It SHALL keep only the run's reference, test set version, times and outcome.
 
 #### Scenario: The reply with the baseline is lost
 
@@ -116,12 +116,17 @@ openMFA SHALL delete an agent's raw answers when its run ends. It SHALL delete i
 
 ### Requirement: Key changes without opening baselines
 
-openMFA SHALL use separate keys to sign baselines, sign check results and seal baselines. Earlier public signing keys SHALL stay available for as long as a baseline depends on them. Replacing the sealing key SHALL NOT open the contents of any baseline.
+openMFA SHALL use separate keys to sign baselines, sign check results and seal baselines. Earlier public signing keys SHALL stay available for as long as a baseline depends on them. Each baseline SHALL have its own data key. The sealing key SHALL lock that data key in a separate signed record that names the baseline and the sealing key. Replacing the sealing key SHALL make a new lock for each baseline and SHALL NOT open or change any baseline.
 
 #### Scenario: The signing key is replaced
 
 - **WHEN** a baseline was signed before the current signing key took over
 - **THEN** it can still be recognized as genuine and unchanged with the earlier public key
+
+#### Scenario: The sealing key is replaced
+
+- **WHEN** openMFA replaces its sealing key
+- **THEN** the registry receives a new lock for each baseline, and every baseline keeps the same bytes and signature
 
 #### Scenario: The sealing key is lost
 

@@ -1,4 +1,4 @@
-"""Structural checks for the draft agent test and check records. Signatures are verified in the code leg."""
+"""Structural checks for the agent test and check records. Signatures are verified in the code leg."""
 import json
 from pathlib import Path
 
@@ -51,12 +51,20 @@ def test_a_refusal_has_no_result():
         rejects(name, {**example(name), "outcome": "refused"})
 
 
-def test_level_1_cannot_claim_status_or_level_2():
+def test_level_1_cannot_claim_level_2():
     level_1, level_2 = example(RESULTS[0]), example(RESULTS[1])
     rejects(RESULTS[0], {**level_1, "level": 2})
     rejects(RESULTS[0], {**level_1, "checks": level_2["checks"]})
     rejects(RESULTS[0], {**level_1, "not_checked": level_2["not_checked"]})
     rejects(RESULTS[0], {**level_1, "outcome": "unknown"})
+
+
+def test_level_1_says_the_registry_stated_an_active_id():
+    level_1 = example(RESULTS[0])
+    active = {"check": "id-active", "outcome": "passed", "source": "registry"}
+    assert active in level_1["checks"]
+    rejects(RESULTS[0], {**level_1, "checks": [c for c in level_1["checks"] if c != active]})
+    rejects(RESULTS[0], {**level_1, "not_checked": ["current-status", *level_1["not_checked"]]})
 
 
 def test_unknown_and_passed_cannot_be_swapped():

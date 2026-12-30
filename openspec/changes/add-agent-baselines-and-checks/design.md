@@ -17,7 +17,7 @@ Every choice marked **Settled** is agreed. The project owner made some of them i
 | **Test run** | One agent answering one version of the test set |
 | **Baseline** | The pattern in an agent's answers, sealed so that only openMFA can open it |
 | **Copy key** | A short-lived key for one running copy, authorized by the agent's main wallet key |
-| **Level** | How much a service wants checked. Level 1 is a genuine ID and its key. Level 2 adds an active ID and the signed-out copy. |
+| **Level** | How much a service wants checked. Level 1 is a genuine, active ID and its key. Level 2 adds the signed-out copy. |
 | **Status statement** | The registry's signed answer about an agent's ID and sign-out at one moment |
 | **Check result** | openMFA's signed answer to a service |
 
@@ -79,7 +79,7 @@ When an agent has a new verified version, the registry first requests a level 2 
 
 | Part | Who can read it | What it holds |
 | --- | --- | --- |
-| Label | The registry | Request reference, digest of the agent's key, test set version and digest, completion time, and which openMFA keys were used |
+| Label | The registry | Request reference, digest of the agent's key, test set version and digest, completion time, and openMFA's signing key |
 | Sealed contents | openMFA only | For each kind of question, the pattern of answers and how many there were. No question text and no raw answers. |
 | Signature | Anyone with openMFA's public key | Covers the label and the sealed contents, so neither can be altered or swapped |
 
@@ -95,7 +95,7 @@ A baseline can matter for years, and keys do not last that long.
 
 - Use separate keys for signing baselines, signing check results and sealing.
 - Keep earlier public signing keys available, so an old baseline can still be recognized after a new key takes over.
-- Give each baseline its own data key, locked by openMFA's sealing key. Replacing the sealing key then means locking the data keys again. No baseline is opened.
+- Give each baseline its own data key, locked by openMFA's sealing key. The lock is a separate signed record that names the sealing key, and the registry keeps the newest one beside the baseline. Replacing the sealing key then means locking the data keys again. No baseline is opened or changed. A new lock does not protect copies taken with an earlier lock whose sealing key was stolen.
 - If the sealing key is ever lost, the baselines under it are lost too. Those agents need new test runs. Their IDs stay as they are.
 
 ### 5. Check the key first, then ask for status

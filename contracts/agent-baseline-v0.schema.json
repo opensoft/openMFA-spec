@@ -1,7 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:openmfa:agent-baseline:v0",
-  "$comment": "Draft for review. Not ratified.",
   "title": "A sealed baseline with a readable label",
   "type": "object",
   "additionalProperties": false,
